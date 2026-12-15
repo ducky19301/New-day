@@ -18,7 +18,8 @@ The product surface comes first so the experience can be seen and refined, and e
 ## Milestone 2 — Accounts and profiles (local profile ✅ · real accounts still need Netlify Identity)
 
 - Local profile (name, anonymous handle, focus areas, time zone) stored in this browser's localStorage — sign-up saves it, every screen reads it, and Settings edits it. See `src/lib/store.ts`.
-- Netlify Identity sign-up and log-in (email and Google). Protect the `/today`, `/companion`, `/circles`, `/activities` and `/resources` routes.
+- Local email + password account (2026-12-03): sign-up stores a salted SHA-256 hash in this browser only, and log-in verifies the password against it — a wrong password is rejected, and Google sign-in is wired up (Google Identity Services in `src/lib/google.ts`, 2026-12-14) and stays clearly labelled as not set up until a Google client ID is supplied as `VITE_GOOGLE_CLIENT_ID`; then the official Google button appears with no code change. The ID token is decoded on-device for display only until server-verified accounts land. No member counts or "here now" numbers are shown anywhere, since there are no real accounts to count yet.
+- Netlify Identity sign-up and log-in (email and Google) would replace the local account with synced accounts. Protect the `/today`, `/companion`, `/circles`, `/activities` and `/resources` routes.
 - Profile table in Netlify Database: anonymous handle, focus areas from onboarding, companion preferences, time zone.
 - A generator for anonymous handles, and settings to change them.
 

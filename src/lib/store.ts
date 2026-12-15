@@ -44,6 +44,7 @@ export type Completion = { activityId: string; date: string; minutes: number };
 
 const KEYS = {
   profile: "newday.profile.v1",
+  account: "newday.account.v1",
   checkins: "newday.checkins.v1",
   journal: "newday.journal.v1",
   completions: "newday.completions.v1",
@@ -164,6 +165,129 @@ export function useProfile() {
   }, []);
 
   return { profile, updateProfile };
+}
+
+/* ───────────── local account (email + password, this device only) ─────────────
+ *
+ * A real check, not a placeholder: sign-up stores a salted SHA-256 hash of
+ * the password in this browser's localStorage, and log-in verifies the
+ * entered password against it. Nothing leaves the device, and there is no
+ * server account yet — that arrives with Netlify Identity (PLAN.md,
+ * milestone 2), when this local account can be replaced by a synced one.
+ * Do not treat this as server-grade auth: anyone with the device can read
+ * localStorage, so it protects against a casual wrong-password log-in,
+ * not against device access.
+ */
+
+export type LocalAccount = {
+  email: string;
+  passwordHash: string;
+  salt: string;
+  createdAt: string;
+};
+
+function parseLocalAccount(value: unknown): LocalAccount | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Partial<LocalAccount>;
+  if (
+    typeof v.email !== "string" ||
+    typeof v.passwordHash !== "string" ||
+    typeof v.salt !== "string" ||
+    typeof v.createdAt !== "string"
+  )
+    return null;
+  return {
+    email: v.email,
+    passwordHash: v.passwordHash,
+    salt: v.salt,
+    createdAt: v.createdAt,
+  };
+}
+
+export function loadLocalAccount(): LocalAccount | null {
+  if (typeof window === "undefined") return null;
+  return parseLocalAccount(read<unknown>(KEYS.account, null));
+}
+
+/** SHA-256 hex digest; falls back to a simple deterministic hash off-device. */
+async function hashPassword(salt: string, password: string): Promise<string> {
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle) {
+    const data = new TextEncoder().encode(`${salt}:${password}`);
+    const digest = await subtle.digest("SHA-256", data);
+    return [...new Uint8Array(digest)]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  const s = `${salt}:${password}`;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `${(h2 >>> 0).toString(16)}${(h1 >>> 0).toString(16)}`;
+}
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email));
+}
+
+/** Create the device-local account. Fails if one already exists here. */
+export async function createLocalAccount(
+  email: string,
+  password: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const existing = loadLocalAccount();
+  if (existing) {
+    return {
+      ok: false,
+      error:
+        "An account already exists on this device — log in with it instead.",
+    };
+  }
+  const salt = globalThis.crypto?.randomUUID?.() ?? String(Date.now());
+  const passwordHash = await hashPassword(salt, password);
+  write(KEYS.account, {
+    email: normalizeEmail(email),
+    passwordHash,
+    salt,
+    createdAt: new Date().toISOString(),
+  } satisfies LocalAccount);
+  return { ok: true };
+}
+
+/** Verify an email + password against the device-local account. */
+export async function verifyLocalAccount(
+  email: string,
+  password: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const account = loadLocalAccount();
+  if (!account) {
+    return {
+      ok: false,
+      error: "No account exists on this device yet — create one first.",
+    };
+  }
+  if (normalizeEmail(email) !== account.email) {
+    return { ok: false, error: "That email doesn't match the account here." };
+  }
+  const passwordHash = await hashPassword(account.salt, password);
+  if (passwordHash !== account.passwordHash) {
+    return { ok: false, error: "That password doesn't match — try again." };
+  }
+  return { ok: true };
 }
 
 /** Handle shown in circles, derived from a display name. */

@@ -68,8 +68,8 @@ function Home() {
         <div className="relative grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
           <div className="rise">
             <span className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-sm text-muted-foreground">
-              <span className="size-2 rounded-full bg-primary" /> 1,204 people
-              breathing easier right now
+              <span className="size-2 rounded-full bg-primary" /> A calmer place
+              to land, whenever you need it
             </span>
             <h1 className="mt-6 text-5xl leading-[1.02] font-normal sm:text-7xl">
               When love, work or <em className="text-accent">life</em> gets

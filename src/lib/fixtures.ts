@@ -64,8 +64,6 @@ export type Circle = {
   name: string;
   area: LifeArea;
   description: string;
-  members: number;
-  online: number;
   guide: string;
   nextLive?: string;
 };
@@ -76,8 +74,6 @@ export const circles: Circle[] = [
     name: "After the breakup",
     area: "relationships",
     description: "For the weeks when everything reminds you of them.",
-    members: 2841,
-    online: 63,
     guide: "Peer guide Maya",
     nextLive: "Tonight · 8pm",
   },
@@ -87,8 +83,6 @@ export const circles: Circle[] = [
     area: "relationships",
     description:
       "Still together, but it’s hard. Communication, conflict, distance.",
-    members: 1920,
-    online: 41,
     guide: "Peer guide Sam",
   },
   {
@@ -97,8 +91,6 @@ export const circles: Circle[] = [
     area: "work",
     description:
       "Burnout, toxic bosses, job hunting, and the dread before Monday.",
-    members: 4310,
-    online: 118,
     guide: "Peer guide Priya",
     nextLive: "Sun · 6pm",
   },
@@ -108,8 +100,6 @@ export const circles: Circle[] = [
     area: "personal",
     description:
       "Anxiety, overthinking, 3am spirals. You’re not the only one awake.",
-    members: 5122,
-    online: 204,
     guide: "Peer guide Theo",
   },
   {
@@ -117,8 +107,6 @@ export const circles: Circle[] = [
     name: "Family ties (and knots)",
     area: "family",
     description: "Parents, siblings, in-laws, caregiving and boundaries.",
-    members: 1388,
-    online: 22,
     guide: "Peer guide Rosa",
   },
   {
@@ -126,8 +114,6 @@ export const circles: Circle[] = [
     name: "Missing someone",
     area: "grief",
     description: "A gentle space for every kind of loss.",
-    members: 967,
-    online: 15,
     guide: "Peer guide Ade",
     nextLive: "Thu · 7pm",
   },
@@ -137,8 +123,6 @@ export const circles: Circle[] = [
     area: "growth",
     description:
       "Inner growth, spirituality and getting to know yourself — slow, gentle conversation.",
-    members: 1243,
-    online: 19,
     guide: "Peer guide June",
     nextLive: "Wed · 7pm",
   },
@@ -148,8 +132,6 @@ export const circles: Circle[] = [
     area: "personal",
     description:
       "For people who process feelings with pens, pencils and paint. No skill needed.",
-    members: 986,
-    online: 24,
     guide: "Peer guide Wren",
   },
   {
@@ -157,8 +139,6 @@ export const circles: Circle[] = [
     name: "Money worries, together",
     area: "money",
     description: "Debt, rent and job loss — practical support, no shame.",
-    members: 1754,
-    online: 37,
     guide: "Peer guide Omar",
   },
   {
@@ -167,8 +147,6 @@ export const circles: Circle[] = [
     area: "personal",
     description:
       "For everyone lying awake at 2am. Wind-downs, not doomscrolling.",
-    members: 2108,
-    online: 56,
     guide: "Peer guide Noor",
     nextLive: "Nightly · 10pm",
   },

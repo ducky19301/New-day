@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   buildWeekStrip,
   computeStreak,
+  createLocalAccount,
   dateKey,
   handleForName,
   parseProfile,
+  verifyLocalAccount,
   weekStats,
   type Checkin,
   type Completion,
@@ -89,6 +91,54 @@ describe("parseProfile", () => {
     expect(p.handle).toBe("alex99");
     expect(p.focus).toEqual(["work"]);
     expect(p.timezone).toBe("UTC");
+  });
+});
+
+describe("local account", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("creates an account and verifies the right password", async () => {
+    expect(
+      await createLocalAccount("natalie@example.com", "sunday-morning"),
+    ).toEqual({ ok: true });
+    expect(
+      await verifyLocalAccount("natalie@example.com", "sunday-morning"),
+    ).toEqual({ ok: true });
+  });
+
+  it("rejects a wrong password and an unknown email", async () => {
+    await createLocalAccount("natalie@example.com", "sunday-morning");
+    expect(
+      await verifyLocalAccount("natalie@example.com", "wrong-password"),
+    ).toEqual({ ok: false, error: "That password doesn't match — try again." });
+    expect(
+      await verifyLocalAccount("someone@example.com", "sunday-morning"),
+    ).toEqual({
+      ok: false,
+      error: "That email doesn't match the account here.",
+    });
+  });
+
+  it("refuses a second account on the same device", async () => {
+    await createLocalAccount("natalie@example.com", "sunday-morning");
+    expect(
+      await createLocalAccount("other@example.com", "sunday-morning"),
+    ).toEqual({
+      ok: false,
+      error:
+        "An account already exists on this device — log in with it instead.",
+    });
+  });
+
+  it("reports no account when none exists yet", async () => {
+    expect(
+      await verifyLocalAccount("natalie@example.com", "sunday-morning"),
+    ).toEqual({
+      ok: false,
+      error: "No account exists on this device yet — create one first.",
+    });
   });
 });
 

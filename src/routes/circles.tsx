@@ -7,7 +7,6 @@ import {
   Search,
   Send,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, PageHeader } from "@/components/site/AppShell";
@@ -137,12 +136,8 @@ function Circles() {
                         </p>
                         <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
-                            <span className="size-2 rounded-full bg-primary" />{" "}
-                            {x.online} here now
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Users className="size-3" />{" "}
-                            {x.members.toLocaleString()}
+                            <ShieldCheck className="size-3" /> Moderated by{" "}
+                            {x.guide}
                           </span>
                         </div>
                       </button>
@@ -157,7 +152,6 @@ function Circles() {
                   circleId={active.id}
                   name={active.name}
                   guide={active.guide}
-                  online={active.online}
                   handle={profile.handle}
                   initial={circleMessages[active.id] ?? defaultMessages}
                   onBack={() => void navigate({ search: {} })}
@@ -248,7 +242,6 @@ function ChatRoom({
   circleId,
   name,
   guide,
-  online,
   handle,
   initial,
   onBack,
@@ -256,7 +249,6 @@ function ChatRoom({
   circleId: string;
   name: string;
   guide: string;
-  online: number;
   handle: string;
   initial: ChatMessage[];
   onBack: () => void;
@@ -316,9 +308,7 @@ function ChatRoom({
         </Button>
         <div className="flex-1">
           <h2 className="text-xl">{name}</h2>
-          <p className="text-xs text-muted-foreground">
-            {online} here now · moderated by {guide}
-          </p>
+          <p className="text-xs text-muted-foreground">Moderated by {guide}</p>
         </div>
       </header>
 

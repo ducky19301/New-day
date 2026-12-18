@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useLocation } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookHeart,
@@ -58,11 +58,12 @@ const pillars = [
  */
 function InviteWelcome() {
   const [inviter, setInviter] = useState<string | null>(null);
+  const { searchStr } = useLocation();
 
   useEffect(() => {
-    const from = parseInviteFrom(window.location.search);
+    const from = parseInviteFrom(searchStr);
     if (from && !isInviterDismissed(from)) setInviter(from);
-  }, []);
+  }, [searchStr]);
 
   if (!inviter) return null;
 

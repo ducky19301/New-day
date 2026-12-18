@@ -14,6 +14,7 @@ import {
   loadLocalAccount,
   loadProfile,
   saveProfile,
+  startSession,
   verifyLocalAccount,
 } from "@/lib/store";
 import { img } from "@/lib/img";
@@ -59,6 +60,7 @@ function Login() {
         setError(null);
         const firstName = user.name.split(" ")[0] || user.name;
         if (modeRef.current === "login") {
+          startSession(user.email, "google");
           saveProfile({
             ...loadProfile(),
             name: firstName,
@@ -107,6 +109,7 @@ function Login() {
       setError(result.error);
       return;
     }
+    startSession(email, "email");
     const stored = loadProfile();
     toast(`Welcome back, ${stored.name} 🌿`);
     void navigate({ to: "/today" });
@@ -129,6 +132,7 @@ function Login() {
       setStep("account");
       return;
     }
+    startSession(email, googleUser ? "google" : "email");
     saveProfile({
       ...loadProfile(),
       name: name.trim() || "Natalie",

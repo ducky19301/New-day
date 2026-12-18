@@ -5,13 +5,17 @@ import {
   computeStreak,
   createLocalAccount,
   dateKey,
+  deleteAllData,
   dismissInviter,
+  endSession,
   getFriends,
   handleForName,
   isInviterDismissed,
+  loadSession,
   parseFriends,
   parseProfile,
   removeFriend,
+  startSession,
   verifyLocalAccount,
   weekStats,
   type Checkin,
@@ -226,5 +230,35 @@ describe("invite welcome dismissal", () => {
   it("still greets arrivals from a different inviter", () => {
     dismissInviter("Natalie");
     expect(isInviterDismissed("Sam")).toBe(false);
+  });
+});
+
+describe("session", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("starts signed out, signs in, and signs out again", () => {
+    expect(loadSession()).toBeNull();
+    startSession("Natalie@Example.com", "email");
+    const session = loadSession();
+    expect(session?.email).toBe("natalie@example.com");
+    expect(session?.method).toBe("email");
+    expect(session?.signedInAt).not.toBe("");
+    endSession();
+    expect(loadSession()).toBeNull();
+  });
+
+  it("remembers a Google sign-in as google", () => {
+    startSession("natalie@example.com", "google");
+    expect(loadSession()?.method).toBe("google");
+  });
+
+  it("deleteAllData clears the session and friends too", () => {
+    startSession("natalie@example.com", "email");
+    addFriend("Sam");
+    deleteAllData();
+    expect(loadSession()).toBeNull();
+    expect(getFriends()).toEqual([]);
   });
 });

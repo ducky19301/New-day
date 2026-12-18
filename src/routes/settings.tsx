@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Check, Download, Moon, Trash2 } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  Check,
+  Download,
+  Info,
+  LogIn,
+  LogOut,
+  Moon,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, PageHeader } from "@/components/site/AppShell";
 import { Button } from "@/components/ui/button";
@@ -17,10 +26,14 @@ import { Switch } from "@/components/ui/switch";
 import { lifeAreas, type LifeArea } from "@/lib/fixtures";
 import {
   deleteAllData,
+  endSession,
   exportAllData,
   handleForName,
+  loadLocalAccount,
   useProfile,
+  useSession,
   useTheme,
+  type LocalAccount,
 } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +55,8 @@ const TIMEZONES = [
 function Settings() {
   const { profile, updateProfile } = useProfile();
   const { dark, toggleTheme } = useTheme();
+  const session = useSession();
+  const [account, setAccount] = useState<LocalAccount | null>(null);
   const [name, setName] = useState(profile.name);
   const [handle, setHandle] = useState(profile.handle);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -51,6 +66,16 @@ function Settings() {
     setName(profile.name);
     setHandle(profile.handle);
   }, [profile.name, profile.handle]);
+
+  // The account record lives in localStorage; read it after mount.
+  useEffect(() => {
+    setAccount(loadLocalAccount());
+  }, [session]);
+
+  const signOut = () => {
+    endSession();
+    toast("Signed out. Your data stays on this device 🌿");
+  };
 
   const toggleFocus = (id: LifeArea) => {
     const next = profile.focus.includes(id)
@@ -92,6 +117,7 @@ function Settings() {
   const wipeData = () => {
     deleteAllData();
     setConfirmDelete(false);
+    setAccount(null);
     setName("Natalie");
     setHandle("radiant-seeker");
     toast("Everything stored on this device is gone. Fresh start 🌿");
@@ -107,60 +133,69 @@ function Settings() {
 
         <section className="flex w-full min-w-0 flex-col gap-5 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <h2 className="text-2xl">About you</h2>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="settings-name">What should we call you?</Label>
-            <Input
-              id="settings-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-12 rounded-xl text-base"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="settings-handle">
-              Circle handle (anonymous — never your real name)
-            </Label>
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">@</span>
+          <form
+            className="flex flex-col gap-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveName();
+            }}
+          >
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="settings-name">What should we call you?</Label>
               <Input
-                id="settings-handle"
-                value={handle}
-                onChange={(e) =>
-                  setHandle(
-                    e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
-                  )
-                }
+                id="settings-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
                 className="h-12 rounded-xl text-base"
               />
             </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="settings-timezone">Time zone</Label>
-            <Select
-              value={profile.timezone}
-              onValueChange={(tz) => updateProfile({ timezone: tz })}
-            >
-              <SelectTrigger
-                id="settings-timezone"
-                className="h-12 w-full rounded-xl text-base"
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="settings-handle">
+                Circle handle (anonymous — never your real name)
+              </Label>
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">@</span>
+                <Input
+                  id="settings-handle"
+                  value={handle}
+                  onChange={(e) =>
+                    setHandle(
+                      e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                    )
+                  }
+                  className="h-12 rounded-xl text-base"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="settings-timezone">Time zone</Label>
+              <Select
+                value={profile.timezone}
+                onValueChange={(tz) => updateProfile({ timezone: tz })}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIMEZONES.map((tz) => (
-                  <SelectItem key={tz} value={tz}>
-                    {tz.replace("_", " ")}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button
-            className="h-12 w-full self-start rounded-full px-6 text-base sm:w-auto"
-            onClick={saveName}
-          >
-            Save name & handle
-          </Button>
+                <SelectTrigger
+                  id="settings-timezone"
+                  className="h-12 w-full rounded-xl text-base"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIMEZONES.map((tz) => (
+                    <SelectItem key={tz} value={tz}>
+                      {tz.replace("_", " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              type="submit"
+              className="h-12 w-full self-start rounded-full px-6 text-base sm:w-auto"
+            >
+              Save name & handle
+            </Button>
+          </form>
 
           <div className="border-t pt-5">
             <Label className="text-sm font-semibold">
@@ -200,6 +235,61 @@ function Settings() {
           </div>
         </section>
 
+        <section className="mt-6 flex w-full min-w-0 flex-col gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
+          <h2 className="flex items-center gap-2 text-2xl">
+            <UserRound className="size-5 text-primary" /> Account
+          </h2>
+          {session ? (
+            <>
+              <p className="leading-relaxed text-muted-foreground">
+                Signed in
+                {session.method === "google" ? " with Google" : ""} as{" "}
+                <span className="font-medium text-foreground">
+                  {session.email}
+                </span>{" "}
+                on this device. Signing out means you’ll need your password to
+                log in again — your data stays here either way.
+              </p>
+              <Button
+                variant="outline"
+                className="min-h-11 w-full rounded-full sm:w-fit"
+                onClick={signOut}
+              >
+                <LogOut className="size-4" /> Sign out
+              </Button>
+            </>
+          ) : account ? (
+            <>
+              <p className="leading-relaxed text-muted-foreground">
+                You have an account on this device (
+                <span className="font-medium text-foreground">
+                  {account.email}
+                </span>
+                ) and you’re signed out. Log in with your email and password
+                whenever you’re ready.
+              </p>
+              <Button asChild className="min-h-11 w-full rounded-full sm:w-fit">
+                <Link to="/login">
+                  <LogIn className="size-4" /> Log in
+                </Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="leading-relaxed text-muted-foreground">
+                No account on this device yet. Create one with your email and a
+                password — for now it lives only here, on this device, and
+                everything in New Day works either way.
+              </p>
+              <Button asChild className="min-h-11 w-full rounded-full sm:w-fit">
+                <Link to="/login">
+                  <LogIn className="size-4" /> Create account or log in
+                </Link>
+              </Button>
+            </>
+          )}
+        </section>
+
         <section className="mt-6 flex w-full min-w-0 items-center justify-between gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <div>
             <h2 className="flex items-center gap-2 text-2xl">
@@ -219,9 +309,9 @@ function Settings() {
         <section className="mt-6 flex w-full min-w-0 flex-col gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <h2 className="text-2xl">Your data</h2>
           <p className="text-sm text-muted-foreground">
-            Check-ins, journal entries, completed activities and circle posts
-            live only in this browser. Export a copy any time, or delete it all
-            in one tap.
+            Your profile, check-ins, journal entries, completed activities,
+            circle posts and friends list live only in this browser. Export a
+            copy any time, or delete it all in one tap.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -260,17 +350,34 @@ function Settings() {
           </div>
           {confirmDelete && (
             <p className="text-sm text-destructive">
-              This erases your profile, check-ins, journal, completions and
-              circle posts from this device. There’s no undo.
+              This erases your profile, account, check-ins, journal,
+              completions, circle posts and friends list from this device.
+              There’s no undo — export first if you want a copy.
             </p>
           )}
         </section>
 
-        <p className="mt-6 text-sm text-muted-foreground">
-          Real accounts, syncing across devices and live circles arrive with
-          Netlify Identity and Netlify Database (see PLAN.md). Until then,
-          everything stays here, on this device.
-        </p>
+        <section className="mt-6 flex w-full min-w-0 flex-col gap-3 rounded-[1.75rem] border bg-card p-5 sm:p-6">
+          <h2 className="flex items-center gap-2 text-2xl">
+            <Info className="size-5 text-primary" /> About New Day
+          </h2>
+          <p className="leading-relaxed text-muted-foreground">
+            New Day is your softer place to land when life gets heavy: daily
+            check-ins, a breathing reset, journaling, kind peer circles, free
+            activities, and resources that actually help.
+          </p>
+          <p className="leading-relaxed text-muted-foreground">
+            Everything personal is stored on this device only. Real accounts,
+            syncing across devices and live circles arrive later; until then,
+            nothing leaves your phone.
+          </p>
+          <p className="leading-relaxed text-muted-foreground">
+            New Day offers peer and self-guided support — it isn’t a replacement
+            for emergency care or a licensed clinician, and the AI companion is
+            not a therapist. In crisis, call or text 988 (US) or your local
+            emergency number, or tap “Get help now” anywhere in the app.
+          </p>
+        </section>
       </div>
     </AppShell>
   );

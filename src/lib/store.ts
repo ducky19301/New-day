@@ -53,6 +53,7 @@ const KEYS = {
   hugs: "newday.hugs.v1",
   friends: "newday.friends.v1",
   inviteDismissed: "newday.invite-dismissed.v1",
+  session: "newday.session.v1",
   theme: "newday.theme.v1",
 } as const;
 
@@ -60,6 +61,8 @@ const KEYS = {
 export const ALL_KEYS = Object.values(KEYS);
 
 export const PROFILE_CHANGED_EVENT = "newday:profile";
+export const SESSION_CHANGED_EVENT = "newday:session";
+export const THEME_CHANGED_EVENT = "newday:theme";
 
 /* ───────────── low-level helpers ───────────── */
 
@@ -291,6 +294,66 @@ export async function verifyLocalAccount(
     return { ok: false, error: "That password doesn't match — try again." };
   }
   return { ok: true };
+}
+
+/* ───────────── session (signed in on this device) ─────────────
+ *
+ * A successful log-in or sign-up starts a session on this device;
+ * signing out ends it, so the password is needed to log in again. The
+ * account and all personal data stay put either way — a session is just
+ * the "this device is signed in" marker, checked by Settings. Pages are
+ * not locked behind it yet; route protection arrives with real accounts
+ * (PLAN.md, milestone 2).
+ */
+
+export type LocalSession = {
+  email: string;
+  method: "email" | "google";
+  signedInAt: string;
+};
+
+function parseSession(value: unknown): LocalSession | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Partial<LocalSession>;
+  if (typeof v.email !== "string" || !v.email) return null;
+  return {
+    email: v.email,
+    method: v.method === "google" ? "google" : "email",
+    signedInAt: typeof v.signedInAt === "string" ? v.signedInAt : "",
+  };
+}
+
+export function loadSession(): LocalSession | null {
+  if (typeof window === "undefined") return null;
+  return parseSession(read<unknown>(KEYS.session, null));
+}
+
+export function startSession(email: string, method: "email" | "google") {
+  write(KEYS.session, {
+    email: normalizeEmail(email),
+    method,
+    signedInAt: new Date().toISOString(),
+  } satisfies LocalSession);
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+}
+
+export function endSession() {
+  remove(KEYS.session);
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+}
+
+/** Session state: null on the server, stored session after mount. */
+export function useSession() {
+  const [session, setSession] = useState<LocalSession | null>(null);
+
+  useEffect(() => {
+    setSession(loadSession());
+    const onChange = () => setSession(loadSession());
+    window.addEventListener(SESSION_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(SESSION_CHANGED_EVENT, onChange);
+  }, []);
+
+  return session;
 }
 
 /** Handle shown in circles, derived from a display name. */
@@ -594,7 +657,7 @@ export function loadTheme(): "light" | "dark" {
   if (typeof window === "undefined") return "light";
   const stored = read<string | null>(KEYS.theme, null);
   if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
+  return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
     ? "dark"
     : "light";
 }
@@ -605,21 +668,27 @@ export function applyTheme(theme: "light" | "dark") {
 
 export function useTheme() {
   const [dark, setDark] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setDark(loadTheme() === "dark");
+    setReady(true);
+    // Keep every useTheme on the page (header, Settings) in sync when
+    // one of them toggles.
+    const onChange = () => setDark(loadTheme() === "dark");
+    window.addEventListener(THEME_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, onChange);
   }, []);
 
   useEffect(() => {
-    applyTheme(dark ? "dark" : "light");
-  }, [dark]);
+    if (ready) applyTheme(dark ? "dark" : "light");
+  }, [dark, ready]);
 
   const toggle = useCallback(() => {
-    setDark((d) => {
-      const next = !d;
-      write(KEYS.theme, next ? "dark" : "light");
-      return next;
-    });
+    const next = loadTheme() !== "dark";
+    write(KEYS.theme, next ? "dark" : "light");
+    setDark(next);
+    window.dispatchEvent(new Event(THEME_CHANGED_EVENT));
   }, []);
 
   return { dark, toggleTheme: toggle };
@@ -644,4 +713,6 @@ export function exportAllData() {
 export function deleteAllData() {
   ALL_KEYS.forEach(remove);
   window.dispatchEvent(new Event(PROFILE_CHANGED_EVENT));
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+  window.dispatchEvent(new Event(THEME_CHANGED_EVENT));
 }

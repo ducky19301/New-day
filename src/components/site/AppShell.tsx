@@ -1,8 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   BookHeart,
+  ChevronRight,
+  Ellipsis,
   MessagesSquare,
   Moon,
+  Settings,
   Settings2,
   Sparkles,
   Sun,
@@ -12,7 +16,15 @@ import {
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
 import { CrisisButton } from "./CrisisButton";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useProfile, useTheme } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/today", label: "Today", icon: Sun },
@@ -21,11 +33,28 @@ const nav = [
   { to: "/friends", label: "Friends", icon: Users },
   { to: "/activities", label: "Activities", icon: Trees },
   { to: "/resources", label: "Resources", icon: BookHeart },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
+
+/**
+ * Seven tabs crowd a phone, so the bottom bar keeps five one-tap tabs —
+ * Friends and Settings included — and tucks Activities and Resources
+ * into a More sheet. Every route stays reachable; the desktop sidebar
+ * lists all seven.
+ */
+const mobileNav = nav.filter(
+  (item) => item.to !== "/activities" && item.to !== "/resources",
+);
+const moreNav = nav.filter(
+  (item) => item.to === "/activities" || item.to === "/resources",
+);
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { profile } = useProfile();
   const { dark, toggleTheme } = useTheme();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { pathname } = useLocation();
+  const moreActive = moreNav.some((item) => item.to === pathname);
 
   return (
     <div className="min-h-dvh w-full min-w-0 md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
@@ -104,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-around rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur md:hidden"
       >
-        {nav.map(({ to, label, icon: Icon }) => (
+        {mobileNav.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
@@ -115,7 +144,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {label}
           </Link>
         ))}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={moreOpen}
+          className={cn(
+            "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[11px] font-medium whitespace-nowrap text-muted-foreground",
+            moreActive && "bg-secondary !text-foreground",
+          )}
+        >
+          <Ellipsis className="size-5" />
+          More
+        </button>
       </nav>
+
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent
+          side="bottom"
+          className="rounded-t-[1.75rem] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        >
+          <SheetHeader>
+            <SheetTitle>More of New Day</SheetTitle>
+            <SheetDescription>
+              Activities to try, and resources that actually help.
+            </SheetDescription>
+          </SheetHeader>
+          <nav aria-label="More" className="flex flex-col gap-2 px-4">
+            {moreNav.map(({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => setMoreOpen(false)}
+                className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-4 py-3 font-medium"
+                activeProps={{ className: "bg-secondary" }}
+              >
+                <Icon className="size-5 text-primary" />
+                <span className="flex-1">{label}</span>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

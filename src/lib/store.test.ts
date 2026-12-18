@@ -1,11 +1,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  addFriend,
   buildWeekStrip,
   computeStreak,
   createLocalAccount,
   dateKey,
+  dismissInviter,
+  getFriends,
   handleForName,
+  isInviterDismissed,
+  parseFriends,
   parseProfile,
+  removeFriend,
   verifyLocalAccount,
   weekStats,
   type Checkin,
@@ -150,5 +156,75 @@ describe("handleForName", () => {
   it("slugifies other names", () => {
     expect(handleForName("Mary Jane")).toBe("mary-jane");
     expect(handleForName("")).toBe("radiant-seeker");
+  });
+});
+
+describe("friends", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("starts empty and persists added friends", () => {
+    expect(getFriends()).toEqual([]);
+    const next = addFriend("Sam", "from work");
+    expect(next).toHaveLength(1);
+    expect(next[0].name).toBe("Sam");
+    expect(next[0].note).toBe("from work");
+    expect(getFriends()).toEqual(next);
+  });
+
+  it("trims names and notes, and ignores blank names", () => {
+    expect(addFriend("   ")).toEqual([]);
+    const next = addFriend("  Jo  ", "  invited Tuesday  ");
+    expect(next[0].name).toBe("Jo");
+    expect(next[0].note).toBe("invited Tuesday");
+  });
+
+  it("does not duplicate the same name in different casing", () => {
+    addFriend("Sam");
+    const next = addFriend("sam", "invited Tuesday");
+    expect(next).toHaveLength(1);
+    expect(next[0].name).toBe("Sam");
+    expect(next[0].note).toBe("invited Tuesday");
+  });
+
+  it("removes a friend by id", () => {
+    const [sam] = addFriend("Sam");
+    addFriend("Jo");
+    const next = removeFriend(sam.id);
+    expect(next.map((f) => f.name)).toEqual(["Jo"]);
+    expect(getFriends().map((f) => f.name)).toEqual(["Jo"]);
+  });
+
+  it("parseFriends drops junk entries", () => {
+    expect(parseFriends(null)).toEqual([]);
+    expect(parseFriends("nope")).toEqual([]);
+    expect(
+      parseFriends([
+        { id: "1", name: "Sam", note: "hi", addedAt: "2026-12-17" },
+        { id: "2", name: "  " },
+        { name: "No id" },
+        "junk",
+        null,
+      ]),
+    ).toEqual([{ id: "1", name: "Sam", note: "hi", addedAt: "2026-12-17" }]);
+  });
+});
+
+describe("invite welcome dismissal", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("remembers a dismissed inviter, case-insensitively", () => {
+    expect(isInviterDismissed("Natalie")).toBe(false);
+    dismissInviter("Natalie");
+    expect(isInviterDismissed("Natalie")).toBe(true);
+    expect(isInviterDismissed("natalie")).toBe(true);
+  });
+
+  it("still greets arrivals from a different inviter", () => {
+    dismissInviter("Natalie");
+    expect(isInviterDismissed("Sam")).toBe(false);
   });
 });

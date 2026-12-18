@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as CompanionRouteImport } from './routes/companion'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -36,6 +37,11 @@ const CirclesRoute = CirclesRouteImport.update({
 const CompanionRoute = CompanionRouteImport.update({
   id: '/companion',
   path: '/companion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/activities': typeof ActivitiesRoute
   '/circles': typeof CirclesRoute
   '/companion': typeof CompanionRoute
+  '/friends': typeof FriendsRoute
   '/login': typeof LoginRoute
   '/resources': typeof ResourcesRoute
   '/settings': typeof SettingsRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/activities': typeof ActivitiesRoute
   '/circles': typeof CirclesRoute
   '/companion': typeof CompanionRoute
+  '/friends': typeof FriendsRoute
   '/login': typeof LoginRoute
   '/resources': typeof ResourcesRoute
   '/settings': typeof SettingsRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/activities': typeof ActivitiesRoute
   '/circles': typeof CirclesRoute
   '/companion': typeof CompanionRoute
+  '/friends': typeof FriendsRoute
   '/login': typeof LoginRoute
   '/resources': typeof ResourcesRoute
   '/settings': typeof SettingsRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/circles'
     | '/companion'
+    | '/friends'
     | '/login'
     | '/resources'
     | '/settings'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/circles'
     | '/companion'
+    | '/friends'
     | '/login'
     | '/resources'
     | '/settings'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/circles'
     | '/companion'
+    | '/friends'
     | '/login'
     | '/resources'
     | '/settings'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   ActivitiesRoute: typeof ActivitiesRoute
   CirclesRoute: typeof CirclesRoute
   CompanionRoute: typeof CompanionRoute
+  FriendsRoute: typeof FriendsRoute
   LoginRoute: typeof LoginRoute
   ResourcesRoute: typeof ResourcesRoute
   SettingsRoute: typeof SettingsRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/companion'
       fullPath: '/companion'
       preLoaderRoute: typeof CompanionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivitiesRoute: ActivitiesRoute,
   CirclesRoute: CirclesRoute,
   CompanionRoute: CompanionRoute,
+  FriendsRoute: FriendsRoute,
   LoginRoute: LoginRoute,
   ResourcesRoute: ResourcesRoute,
   SettingsRoute: SettingsRoute,

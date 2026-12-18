@@ -7,6 +7,7 @@ import {
   Sparkles,
   Sun,
   Trees,
+  Users,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
@@ -17,6 +18,7 @@ const nav = [
   { to: "/today", label: "Today", icon: Sun },
   { to: "/companion", label: "Companion", icon: Sparkles },
   { to: "/circles", label: "Circles", icon: MessagesSquare },
+  { to: "/friends", label: "Friends", icon: Users },
   { to: "/activities", label: "Activities", icon: Trees },
   { to: "/resources", label: "Resources", icon: BookHeart },
 ] as const;
@@ -106,7 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             key={to}
             to={to}
-            className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-medium text-muted-foreground"
+            className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[11px] font-medium whitespace-nowrap text-muted-foreground"
             activeProps={{ className: "bg-secondary !text-foreground" }}
           >
             <Icon className="size-5" />

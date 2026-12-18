@@ -4,7 +4,8 @@
  * Until the server milestones in PLAN.md land (Netlify Identity, Netlify
  * Database, AI Gateway), everything personal lives in this browser's
  * localStorage: the profile, mood check-ins, journal entries, completed
- * activities, circle posts and hugs, and the night-mode preference.
+ * activities, circle posts and hugs, the friends list, and the night-mode
+ * preference.
  *
  * Nothing here leaves the device. All reads happen inside `useEffect` or
  * event handlers — never during render — so server rendering never sees
@@ -50,6 +51,8 @@ const KEYS = {
   completions: "newday.completions.v1",
   circlePosts: "newday.circle-posts.v1",
   hugs: "newday.hugs.v1",
+  friends: "newday.friends.v1",
+  inviteDismissed: "newday.invite-dismissed.v1",
   theme: "newday.theme.v1",
 } as const;
 
@@ -476,6 +479,115 @@ export function toggleHugged(messageId: string): string[] {
   return next;
 }
 
+/* ───────────── friends (this device only) ─────────────
+ *
+ * The friends list is a personal address book kept in this browser: names
+ * she adds herself, so she can remember who she has invited. It is not a
+ * connection graph — nobody is notified, nobody can see the list, and
+ * there is no presence or activity to show. Seeing each other inside the
+ * app (shared circles, messages) needs accounts and a server; until then
+ * an invited friend simply gets their own New Day on their own device.
+ */
+
+export type Friend = {
+  id: string;
+  name: string;
+  /** Optional handle or note, e.g. "@sam" or "from work". */
+  note: string;
+  addedAt: string;
+};
+
+const MAX_FRIEND_NAME = 60;
+const MAX_FRIEND_NOTE = 80;
+
+export function parseFriends(value: unknown): Friend[] {
+  if (!Array.isArray(value)) return [];
+  const friends: Friend[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const v = entry as Partial<Friend>;
+    if (typeof v.id !== "string" || !v.id) continue;
+    if (typeof v.name !== "string" || !v.name.trim()) continue;
+    friends.push({
+      id: v.id,
+      name: v.name.trim().slice(0, MAX_FRIEND_NAME),
+      note:
+        typeof v.note === "string"
+          ? v.note.trim().slice(0, MAX_FRIEND_NOTE)
+          : "",
+      addedAt: typeof v.addedAt === "string" ? v.addedAt : "",
+    });
+  }
+  return friends;
+}
+
+export function getFriends(): Friend[] {
+  if (typeof window === "undefined") return [];
+  return parseFriends(read<unknown>(KEYS.friends, []));
+}
+
+/**
+ * Add a friend by name. Adding the same name twice (any casing) keeps the
+ * existing entry and refreshes its note instead of duplicating it.
+ */
+export function addFriend(name: string, note = ""): Friend[] {
+  const cleanName = name.trim().slice(0, MAX_FRIEND_NAME);
+  const cleanNote = note.trim().slice(0, MAX_FRIEND_NOTE);
+  const current = getFriends();
+  if (!cleanName) return current;
+  const existing = current.find(
+    (f) => f.name.toLowerCase() === cleanName.toLowerCase(),
+  );
+  const next = existing
+    ? current.map((f) =>
+        f.id === existing.id ? { ...f, note: cleanNote || f.note } : f,
+      )
+    : [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          name: cleanName,
+          note: cleanNote,
+          addedAt: new Date().toISOString(),
+        },
+      ];
+  write(KEYS.friends, next);
+  return next;
+}
+
+export function removeFriend(id: string): Friend[] {
+  const next = getFriends().filter((f) => f.id !== id);
+  write(KEYS.friends, next);
+  return next;
+}
+
+/* ───────────── invite welcome banner ─────────────
+ *
+ * When someone arrives through a friend's invite link (/?from=Name), the
+ * home page greets them once. Dismissing the banner remembers that
+ * inviter on this device so it never nags; a different inviter's link
+ * still gets its greeting.
+ */
+
+function dismissedInviters(): string[] {
+  const list = read<unknown>(KEYS.inviteDismissed, []);
+  return Array.isArray(list)
+    ? list.filter((n): n is string => typeof n === "string")
+    : [];
+}
+
+export function isInviterDismissed(name: string): boolean {
+  if (typeof window === "undefined") return true;
+  const key = name.trim().toLowerCase();
+  return dismissedInviters().some((n) => n.toLowerCase() === key);
+}
+
+export function dismissInviter(name: string) {
+  const key = name.trim();
+  if (!key || isInviterDismissed(key)) return;
+  write(KEYS.inviteDismissed, [...dismissedInviters(), key]);
+}
+
 /* ───────────── night mode ───────────── */
 
 export function loadTheme(): "light" | "dark" {
@@ -525,6 +637,7 @@ export function exportAllData() {
     completions: getCompletions(),
     circlePosts: read<Record<string, ChatMessage[]>>(KEYS.circlePosts, {}),
     hugged: getHugged(),
+    friends: getFriends(),
   };
 }
 

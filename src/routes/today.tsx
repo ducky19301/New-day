@@ -134,12 +134,12 @@ function Today() {
         {/* Mood check-in */}
         <section
           aria-labelledby="checkin"
-          className="rise w-full rounded-[1.75rem] border bg-card p-5 [animation-delay:80ms] sm:p-8"
+          className="rise w-full rounded-[1.75rem] border bg-card p-4 [animation-delay:80ms] sm:p-8"
         >
           <h2 id="checkin" className="text-2xl">
             Check in
           </h2>
-          <div className="mt-5 grid grid-cols-5 gap-1.5 sm:gap-3">
+          <div className="mt-5 grid grid-cols-5 gap-1 sm:gap-3">
             {moods.map((m) => (
               <button
                 key={m.value}
@@ -147,7 +147,7 @@ function Today() {
                 aria-pressed={mood === m.value}
                 onClick={() => checkIn(m.value)}
                 className={cn(
-                  "group flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border px-1 py-3 transition-all sm:min-h-0 sm:p-4",
+                  "group flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border px-0.5 py-3 transition-all sm:min-h-0 sm:p-4",
                   mood === m.value
                     ? "border-foreground/30 bg-secondary shadow-sm"
                     : "hover:bg-muted",
@@ -160,7 +160,7 @@ function Today() {
                     transform: mood === m.value ? "scale(1.15)" : undefined,
                   }}
                 />
-                <span className="max-w-full text-center text-[11px] leading-tight font-medium [overflow-wrap:anywhere] sm:text-sm">
+                <span className="max-w-full text-center text-[10px] leading-tight font-medium whitespace-nowrap min-[420px]:text-[11px] sm:text-sm">
                   {m.label}
                 </span>
               </button>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   Sparkles,
   Trees,
   Wallet,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
@@ -15,6 +17,8 @@ import { CrisisButton } from "@/components/site/CrisisButton";
 import { Avatar } from "@/components/site/Avatar";
 import { img } from "@/lib/img";
 import { lifeAreas } from "@/lib/fixtures";
+import { parseInviteFrom } from "@/lib/invite";
+import { dismissInviter, isInviterDismissed } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -47,6 +51,55 @@ const pillars = [
   },
 ] as const;
 
+/**
+ * Greeting for someone arriving through a friend's invite link
+ * (/?from=Name). Shown once per inviter on this device; dismissing it is
+ * remembered so it never nags.
+ */
+function InviteWelcome() {
+  const [inviter, setInviter] = useState<string | null>(null);
+
+  useEffect(() => {
+    const from = parseInviteFrom(window.location.search);
+    if (from && !isInviterDismissed(from)) setInviter(from);
+  }, []);
+
+  if (!inviter) return null;
+
+  return (
+    <div className="mx-auto w-full max-w-content px-4 sm:px-6">
+      <div
+        role="status"
+        className="rise flex items-center gap-3 rounded-[1.75rem] border bg-secondary p-4 sm:p-5"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card">
+          <HeartHandshake className="size-5 text-primary" />
+        </span>
+        <p className="min-w-0 flex-1 leading-relaxed">
+          <strong className="font-semibold">
+            {inviter} invited you to New Day.
+          </strong>{" "}
+          <span className="text-muted-foreground">
+            Welcome — this is a calmer place to land. Start free below; it takes
+            a minute.
+          </span>
+        </p>
+        <button
+          type="button"
+          aria-label="Dismiss welcome"
+          onClick={() => {
+            dismissInviter(inviter);
+            setInviter(null);
+          }}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Home() {
   return (
     <div className="overflow-x-clip">
@@ -65,6 +118,8 @@ function Home() {
           </Button>
         </nav>
       </header>
+
+      <InviteWelcome />
 
       {/* Hero */}
       <section className="relative mx-auto w-full max-w-content px-4 pt-6 sm:px-6 sm:pt-8 md:pt-14">

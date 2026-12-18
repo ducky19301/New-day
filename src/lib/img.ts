@@ -1,10 +1,11 @@
 /** Serve a generated illustration from /public/img.
- * On Netlify, images go through the Netlify Image CDN (resize + webp).
- * On Cloudflare Pages (built with VITE_IMG_CDN=direct), serve the file
- * directly — there is no Netlify Image CDN there. */
+ * The illustrations ship as .svg files wrapping a compressed WebP image:
+ * the GitHub push route Muse uses only carries text files, so the original
+ * multi-megabyte .png files could not be uploaded and 404'd on the live
+ * site. The .svg versions are text, push cleanly, and render identically
+ * in an <img> tag on both Cloudflare and Netlify. The width argument is
+ * kept so call sites can keep stating the size they display at. */
 export function img(name: string, width: number) {
-  if (import.meta.env.VITE_IMG_CDN === "direct") {
-    return `/img/${name}.png`;
-  }
-  return `/.netlify/images?url=/img/${name}.png&w=${width}&fm=webp`;
+  void width;
+  return `/img/${name}.svg`;
 }

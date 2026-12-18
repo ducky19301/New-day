@@ -199,7 +199,7 @@ function Companion() {
               aria-pressed={tone === t}
               onClick={() => setTone(t)}
               className={cn(
-                "rounded-full border px-3 py-1 text-sm transition-colors",
+                "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm transition-colors",
                 tone === t
                   ? "border-primary bg-primary text-primary-foreground"
                   : "bg-card hover:bg-secondary",
@@ -282,7 +282,7 @@ function Companion() {
                 aria-label={`Guide style ${h}`}
                 onClick={() => setGuideHue(h)}
                 className={cn(
-                  "rounded-full ring-offset-2 ring-offset-background",
+                  "flex size-11 items-center justify-center rounded-full ring-offset-2 ring-offset-background",
                   guideHue === h && "ring-2 ring-primary",
                 )}
               >
@@ -307,16 +307,16 @@ function Companion() {
 
   return (
     <AppShell>
-      <div className="mx-auto grid max-w-content gap-6 px-4 py-6 sm:px-8 md:py-10 xl:grid-cols-[1fr_20rem]">
+      <div className="mx-auto grid w-full min-w-0 max-w-content gap-6 px-3 py-4 sm:px-8 sm:py-6 md:py-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <section
           aria-label="Conversation"
-          className="flex h-[calc(100vh-9rem)] min-h-[34rem] flex-col overflow-hidden rounded-[1.75rem] border bg-card md:h-[calc(100vh-5rem)]"
+          className="flex h-[calc(100dvh-12rem)] min-h-[28rem] w-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border bg-card sm:rounded-[1.75rem] md:h-[calc(100dvh-5rem)] md:min-h-[34rem]"
         >
-          <header className="relative flex items-center gap-4 overflow-hidden border-b p-4 sm:p-5">
+          <header className="relative flex items-center gap-3 overflow-hidden border-b p-4 sm:gap-4 sm:p-5">
             <div className="pointer-events-none absolute -top-16 -left-10 size-48 rounded-full bg-gold/25 blur-3xl" />
             <div className="relative">{face}</div>
-            <div className="relative flex-1">
-              <h1 className="text-2xl">Your companion</h1>
+            <div className="relative min-w-0 flex-1">
+              <h1 className="text-xl sm:text-2xl">Your companion</h1>
               <p className="text-sm text-muted-foreground">
                 {current.short === "Auto"
                   ? "Choosing the best approach for you"
@@ -329,7 +329,7 @@ function Companion() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="relative rounded-full xl:hidden"
+                  className="relative size-11 shrink-0 rounded-full xl:hidden"
                   aria-label="Customize companion"
                 >
                   <Settings2 className="size-4" />
@@ -344,13 +344,15 @@ function Companion() {
                     Choose how your companion supports you. Change it any time.
                   </SheetDescription>
                 </SheetHeader>
-                <div className="px-4 pb-8">{settings}</div>
+                <div className="px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+                  {settings}
+                </div>
               </SheetContent>
             </Sheet>
           </header>
 
           <div
-            className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6"
+            className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6"
             aria-live="polite"
           >
             {messages.map((m) => (
@@ -370,7 +372,7 @@ function Companion() {
                 )}
                 <div
                   className={cn(
-                    "max-w-[78%] rounded-3xl px-4 py-3 text-[15px] leading-relaxed",
+                    "max-w-[85%] min-w-0 rounded-3xl px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere] sm:max-w-[78%] sm:text-[15px]",
                     m.isMe
                       ? "rounded-tr-md bg-primary text-primary-foreground"
                       : "rounded-tl-md bg-secondary",
@@ -403,13 +405,13 @@ function Companion() {
               </div>
             )}
             {messages.length === 1 && (
-              <div className="flex flex-wrap gap-2 pl-12">
+              <div className="flex flex-wrap gap-2 pl-0 sm:pl-12">
                 {starters.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => send(s)}
-                    className="rounded-full border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-secondary"
+                    className="inline-flex min-h-11 items-center rounded-full border bg-background px-4 py-2 text-left text-sm transition-colors hover:border-primary hover:bg-secondary"
                   >
                     {s}
                   </button>
@@ -420,7 +422,7 @@ function Companion() {
           </div>
 
           <form
-            className="flex flex-col gap-2 border-t p-3 sm:p-4"
+            className="flex flex-col gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
             onSubmit={(e) => {
               e.preventDefault();
               send(draft);
@@ -432,12 +434,12 @@ function Companion() {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Say anything. There’s no wrong way to start."
                 aria-label="Message your companion"
-                className="h-12 rounded-full bg-background px-5"
+                className="h-12 min-w-0 flex-1 rounded-full bg-background px-5 text-base"
               />
               <Button
                 type="submit"
                 size="icon-lg"
-                className="size-12 rounded-full"
+                className="size-12 shrink-0 rounded-full"
                 disabled={!draft.trim() || typing}
                 aria-label="Send"
               >
@@ -454,7 +456,7 @@ function Companion() {
           </form>
         </section>
 
-        <aside className="hidden overflow-y-auto xl:block xl:max-h-[calc(100vh-5rem)]">
+        <aside className="hidden overflow-y-auto xl:block xl:max-h-[calc(100dvh-5rem)]">
           <h2 className="mb-1 flex items-center gap-2 text-2xl">
             <Sparkles className="size-5 text-accent" /> Make it yours
           </h2>

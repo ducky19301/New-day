@@ -141,7 +141,7 @@ function Login() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-dvh w-full min-w-0 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden lg:block">
         <img
           src={img("together", 1400)}
@@ -157,9 +157,9 @@ function Login() {
         </div>
       </div>
 
-      <div className="flex flex-col px-6 py-8 sm:px-12">
+      <div className="flex min-w-0 flex-col px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-12 sm:py-8">
         <Logo />
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 sm:py-12">
           {step === "account" ? (
             <form
               className="rise flex flex-col gap-5"
@@ -170,7 +170,7 @@ function Login() {
               }}
             >
               <div>
-                <h1 className="text-4xl">
+                <h1 className="text-[2rem] leading-tight text-balance sm:text-4xl">
                   {mode === "signup" ? "Make yourself at home" : "Welcome back"}
                 </h1>
                 <p className="mt-2 text-muted-foreground">
@@ -185,7 +185,7 @@ function Login() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full"
+                  className="h-12 rounded-full text-base"
                   onClick={() =>
                     toast(
                       "Google sign-in isn't set up yet — it needs a Google client ID. Email sign-in works on this device for now.",
@@ -208,7 +208,7 @@ function Login() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your first name"
-                    className="h-11 rounded-xl"
+                    className="h-12 rounded-xl text-base"
                   />
                 </div>
               )}
@@ -221,7 +221,7 @@ function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="h-11 rounded-xl"
+                  className="h-12 rounded-xl text-base"
                 />
               </div>
               <div className="flex flex-col gap-2">
@@ -238,7 +238,7 @@ function Login() {
                       ? "At least 8 characters"
                       : "Your password"
                   }
-                  className="h-11 rounded-xl"
+                  className="h-12 rounded-xl text-base"
                 />
               </div>
               {error && (
@@ -248,7 +248,7 @@ function Login() {
               )}
               <Button
                 type="submit"
-                className="h-11 rounded-full"
+                className="h-12 rounded-full text-base"
                 disabled={busy}
               >
                 {mode === "signup" ? "Create my space" : "Log in"}{" "}
@@ -258,7 +258,7 @@ function Login() {
                 {mode === "signup" ? "Already have an account?" : "New here?"}{" "}
                 <button
                   type="button"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center px-1 font-medium text-primary underline-offset-4 hover:underline"
                   onClick={() => {
                     setError(null);
                     setMode(mode === "signup" ? "login" : "signup");
@@ -279,13 +279,15 @@ function Login() {
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
                   Step 2 of 2
                 </span>
-                <h1 className="mt-2 text-4xl">What’s been weighing on you?</h1>
+                <h1 className="mt-2 text-[2rem] leading-tight text-balance sm:text-4xl">
+                  What’s been weighing on you?
+                </h1>
                 <p className="mt-2 text-muted-foreground">
                   Pick as many as you like. We’ll tailor circles, activities and
                   your companion. You can change this anytime.
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {lifeAreas.map((a) => {
                   const on = picked.includes(a.id);
                   return (
@@ -295,7 +297,7 @@ function Login() {
                       aria-pressed={on}
                       onClick={() => toggle(a.id)}
                       className={cn(
-                        "relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all",
+                        "relative flex min-h-28 min-w-0 flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all",
                         on
                           ? "border-primary bg-secondary shadow-sm"
                           : "bg-card hover:border-primary/40",
@@ -313,7 +315,7 @@ function Login() {
                 })}
               </div>
               <Button
-                className="h-11 rounded-full"
+                className="h-12 rounded-full text-base"
                 disabled={picked.length === 0 || busy}
                 onClick={() => void finishSignup()}
               >

@@ -10,16 +10,16 @@ This document describes the project for developers and AI agents working on this
 
 ### Screens
 
-| Route         | File                        | Purpose                                                                                                                                                      |
-| ------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`           | `src/routes/index.tsx`      | Marketing landing page                                                                                                                                       |
+| Route         | File                        | Purpose                                                                                                                                                                                                                                                                                         |
+| ------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`           | `src/routes/index.tsx`      | Marketing landing page                                                                                                                                                                                                                                                                          |
 | `/login`      | `src/routes/login.tsx`      | Sign-up/log-in and focus-area onboarding — local email + password account, verified against a salted hash in localStorage; Google sign-in is wired up in `src/lib/google.ts` and switches on when `VITE_GOOGLE_CLIENT_ID` is set (see `.env.example`); until then it is labelled not set up yet |
-| `/today`      | `src/routes/today.tsx`      | Dashboard: mood check-in, breathing, journal, week strip                                                                                                     |
-| `/companion`  | `src/routes/companion.tsx`  | AI companion chat and customization (canned replies)                                                                                                         |
-| `/circles`    | `src/routes/circles.tsx`    | Peer circles (`?c=<circleId>` opens a room) and buddies                                                                                                      |
-| `/activities` | `src/routes/activities.tsx` | Filterable activities and detail dialog with start-now timer and completion tracking                                                                         |
-| `/resources`  | `src/routes/resources.tsx`  | Therapy, books, crisis lines                                                                                                                                 |
-| `/settings`   | `src/routes/settings.tsx`   | Edit profile (name, handle, focus areas, time zone), night mode, export/delete my data                                                                       |
+| `/today`      | `src/routes/today.tsx`      | Dashboard: mood check-in, breathing, journal, week strip                                                                                                                                                                                                                                        |
+| `/companion`  | `src/routes/companion.tsx`  | AI companion chat and customization (canned replies)                                                                                                                                                                                                                                            |
+| `/circles`    | `src/routes/circles.tsx`    | Peer circles (`?c=<circleId>` opens a room) and buddies                                                                                                                                                                                                                                         |
+| `/activities` | `src/routes/activities.tsx` | Filterable activities and detail dialog with start-now timer and completion tracking                                                                                                                                                                                                            |
+| `/resources`  | `src/routes/resources.tsx`  | Therapy, books, crisis lines                                                                                                                                                                                                                                                                    |
+| `/settings`   | `src/routes/settings.tsx`   | Edit profile (name, handle, focus areas, time zone), night mode, export/delete my data                                                                                                                                                                                                          |
 
 Shared pieces are in `src/components/site/`: `AppShell` (sidebar on desktop, bottom tab bar on mobile, plus `PageHeader`), `CrisisButton` (a crisis-line sheet that must stay on every screen), `BreathingOrb`, `Avatar` (gradient avatars, so peer spaces never use photos), `KindGlyph` and `Logo`.
 
@@ -28,7 +28,7 @@ Shared pieces are in `src/components/site/`: `AppShell` (sidebar on desktop, bot
 - Warm "paper" palette in `src/styles.css`: moss `primary`, clay `accent`, plus custom `plum`, `gold` and `sky` tokens (`bg-plum`, `text-gold`, and so on). Plum is reserved for crisis and safety UI and for Mirror mode.
 - Headings use Fraunces (`font-display`; h1 to h3 get it automatically). Body text uses Instrument Sans. Both load from Google Fonts in `__root.tsx`.
 - Large radii (`rounded-[1.75rem]` cards, `rounded-full` controls), a fixed grain overlay (`.grain` on body), and `.rise` / `.drift` animations, all of which respect reduced motion.
-- Illustrations live in `public/img/*.png` (generated). Always reference them through `img(name, width)` from `src/lib/img.ts`, which goes through the Netlify Image CDN.
+- Illustrations live in `public/img/*.svg` (generated art, compressed WebP wrapped in SVG so the text-only GitHub push route can carry them; the original `*.png` files stay local only). Always reference them through `img(name, width)` from `src/lib/img.ts`.
 
 ### Safety conventions
 

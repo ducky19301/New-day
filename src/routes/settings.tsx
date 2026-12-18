@@ -99,13 +99,13 @@ function Settings() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-reading px-4 py-8 sm:px-8 md:py-12">
+      <div className="mx-auto w-full max-w-reading px-4 py-6 sm:px-8 sm:py-8 md:py-12">
         <PageHeader eyebrow="Settings" title="Your space, your way">
           Your name, what you’re working on, and your data — all stored on this
           device only.
         </PageHeader>
 
-        <section className="flex flex-col gap-5 rounded-[1.75rem] border bg-card p-6">
+        <section className="flex w-full min-w-0 flex-col gap-5 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <h2 className="text-2xl">About you</h2>
           <div className="flex flex-col gap-2">
             <Label htmlFor="settings-name">What should we call you?</Label>
@@ -113,7 +113,7 @@ function Settings() {
               id="settings-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-11 rounded-xl"
+              className="h-12 rounded-xl text-base"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -130,7 +130,7 @@ function Settings() {
                     e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
                   )
                 }
-                className="h-11 rounded-xl"
+                className="h-12 rounded-xl text-base"
               />
             </div>
           </div>
@@ -140,7 +140,10 @@ function Settings() {
               value={profile.timezone}
               onValueChange={(tz) => updateProfile({ timezone: tz })}
             >
-              <SelectTrigger id="settings-timezone" className="h-11 rounded-xl">
+              <SelectTrigger
+                id="settings-timezone"
+                className="h-12 w-full rounded-xl text-base"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -153,7 +156,7 @@ function Settings() {
             </Select>
           </div>
           <Button
-            className="h-11 self-start rounded-full px-6"
+            className="h-12 w-full self-start rounded-full px-6 text-base sm:w-auto"
             onClick={saveName}
           >
             Save name & handle
@@ -163,7 +166,7 @@ function Settings() {
             <Label className="text-sm font-semibold">
               What’s been weighing on you?
             </Label>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3">
               {lifeAreas.map((a) => {
                 const on = profile.focus.includes(a.id);
                 return (
@@ -173,7 +176,7 @@ function Settings() {
                     aria-pressed={on}
                     onClick={() => toggleFocus(a.id)}
                     className={cn(
-                      "relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all",
+                      "relative flex min-h-28 min-w-0 flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all",
                       on
                         ? "border-primary bg-secondary shadow-sm"
                         : "bg-card hover:border-primary/40",
@@ -197,7 +200,7 @@ function Settings() {
           </div>
         </section>
 
-        <section className="mt-6 flex items-center justify-between gap-4 rounded-[1.75rem] border bg-card p-6">
+        <section className="mt-6 flex w-full min-w-0 items-center justify-between gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <div>
             <h2 className="flex items-center gap-2 text-2xl">
               <Moon className="size-5 text-primary" /> Night mode
@@ -213,7 +216,7 @@ function Settings() {
           />
         </section>
 
-        <section className="mt-6 flex flex-col gap-4 rounded-[1.75rem] border bg-card p-6">
+        <section className="mt-6 flex w-full min-w-0 flex-col gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <h2 className="text-2xl">Your data</h2>
           <p className="text-sm text-muted-foreground">
             Check-ins, journal entries, completed activities and circle posts

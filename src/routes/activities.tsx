@@ -85,14 +85,14 @@ function Activities() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-content px-4 py-8 sm:px-8 md:py-12">
+      <div className="mx-auto w-full max-w-content px-4 py-6 sm:px-8 sm:py-8 md:py-12">
         <PageHeader eyebrow="Activities" title="Get out of your head, gently">
           Walks, art, movement and connection — almost all free. Do them alone,
           with your partner, or with people from your circles.
         </PageHeader>
 
-        <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-3 bg-background/90 px-4 py-3 backdrop-blur md:top-0 sm:-mx-8 sm:px-8">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="sticky top-[4.25rem] z-30 -mx-4 flex flex-col gap-3 bg-background/95 px-4 py-3 backdrop-blur md:top-0 sm:-mx-8 sm:px-8">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {activityKinds.map((k) => (
               <button
                 key={k.id}
@@ -100,7 +100,7 @@ function Activities() {
                 aria-pressed={kind === k.id}
                 onClick={() => setKind(k.id)}
                 className={cn(
-                  "shrink-0 rounded-full border px-4 py-1.5 text-sm transition-colors",
+                  "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 py-2 text-sm transition-colors",
                   kind === k.id
                     ? "border-primary bg-primary text-primary-foreground"
                     : "bg-card hover:bg-secondary",
@@ -129,7 +129,7 @@ function Activities() {
                   aria-pressed={mode === v}
                   onClick={() => setMode(v)}
                   className={cn(
-                    "rounded-full px-3 py-1 transition-colors",
+                    "inline-flex min-h-11 items-center rounded-full px-3.5 py-2 transition-colors",
                     mode === v
                       ? "bg-secondary font-medium"
                       : "text-muted-foreground",
@@ -144,7 +144,7 @@ function Activities() {
               aria-pressed={quick}
               onClick={() => setQuick((q) => !q)}
               className={cn(
-                "rounded-full border px-3 py-1.5 transition-colors",
+                "inline-flex min-h-11 items-center rounded-full border px-4 py-2 transition-colors",
                 quick ? "border-accent bg-accent/15" : "bg-card",
               )}
             >
@@ -154,12 +154,12 @@ function Activities() {
         </div>
 
         {list.length === 0 ? (
-          <div className="mt-8 rounded-[1.75rem] border border-dashed p-12 text-center text-muted-foreground">
+          <div className="mt-8 rounded-[1.75rem] border border-dashed p-8 text-center text-muted-foreground sm:p-12">
             Nothing matches all of those filters. Try “Anyone” or a different
             type.
           </div>
         ) : (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid w-full min-w-0 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {list.map((a, i) => (
               <button
                 key={a.id}
@@ -187,8 +187,8 @@ function Activities() {
                     <KindGlyph kind={a.kind} />
                   </div>
                 )}
-                <div className="flex flex-1 flex-col gap-2 p-5">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex min-w-0 flex-1 flex-col gap-2 p-5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Clock className="size-3" /> {a.minutes} min
                     </span>
@@ -314,7 +314,7 @@ function ActivityDialog({
 
   return (
     <Dialog open={!!activity} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="rounded-[1.75rem] sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] overflow-y-auto rounded-[1.5rem] sm:max-w-lg sm:rounded-[1.75rem]">
         {activity && (
           <>
             <DialogHeader>
@@ -354,7 +354,7 @@ function ActivityDialog({
                       aria-pressed={duration === m}
                       onClick={() => pickDuration(m)}
                       className={cn(
-                        "rounded-full px-2.5 py-1 text-xs transition-colors",
+                        "inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-sm transition-colors",
                         duration === m
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted hover:bg-secondary",

@@ -26,8 +26,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { dark, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col gap-8 border-r bg-sidebar p-5 md:flex">
+    <div className="min-h-dvh w-full min-w-0 md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r bg-sidebar p-5 md:flex">
         <Logo />
         <nav aria-label="Main" className="flex flex-col gap-1">
           {nav.map(({ to, label, icon: Icon }) => (
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b bg-background/85 px-4 py-3 backdrop-blur md:hidden">
+      <header className="sticky top-0 z-40 flex w-full items-center justify-between gap-3 border-b bg-background/90 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur md:hidden">
         <Logo />
         <div className="flex items-center gap-2">
           <button
@@ -79,32 +79,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={toggleTheme}
             aria-label={dark ? "Switch to day mode" : "Switch to night mode"}
             aria-pressed={dark}
-            className="flex size-10 items-center justify-center rounded-full border bg-card text-foreground"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border bg-card text-foreground"
           >
             {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </button>
           <Link
             to="/settings"
             aria-label="Settings"
-            className="flex size-10 items-center justify-center rounded-full border bg-card text-foreground"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border bg-card text-foreground"
           >
             <Settings2 className="size-4" />
           </Link>
-          <CrisisButton compact className="size-10 p-0" />
+          <CrisisButton compact className="size-11 shrink-0 p-0" />
         </div>
       </header>
 
-      <main className="pb-24 md:pb-0">{children}</main>
+      <main className="w-full min-w-0 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        {children}
+      </main>
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur md:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-around rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur md:hidden"
       >
         {nav.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
-            className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium text-muted-foreground"
+            className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-medium text-muted-foreground"
             activeProps={{ className: "bg-secondary !text-foreground" }}
           >
             <Icon className="size-5" />
@@ -126,13 +128,15 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rise flex flex-col gap-3 pb-8">
+    <div className="rise flex flex-col gap-3 pb-6 sm:pb-8">
       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
         {eyebrow}
       </span>
-      <h1 className="text-4xl font-medium sm:text-5xl">{title}</h1>
+      <h1 className="text-[2rem] leading-[1.08] font-medium text-balance sm:text-5xl">
+        {title}
+      </h1>
       {children && (
-        <div className="max-w-reading text-lg text-muted-foreground">
+        <div className="max-w-reading text-base leading-relaxed text-muted-foreground sm:text-lg">
           {children}
         </div>
       )}

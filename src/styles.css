@@ -1,24 +1,46 @@
-@import 'tailwindcss' source('../');
+@import "tailwindcss" source("../");
 
-@import 'tw-animate-css';
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
   @apply m-0;
   font-family: var(--font-body);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+/* Keep iOS from auto-zooming when a field is focused. */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 code {
   font-family:
-    source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+    source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
 :root {
-  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Fraunces', ui-serif, Georgia, serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fraunces", ui-serif, Georgia, serif;
   --content-width: 76rem;
   --reading-width: 42rem;
   --background: oklch(0.975 0.012 85);
@@ -153,16 +175,20 @@ code {
 }
 
 @layer base {
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-heading);
-    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
     letter-spacing: -0.02em;
   }
 }
 
 /* Paper grain overlay — fixed and non-interactive */
 .grain::after {
-  content: '';
+  content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -172,24 +198,46 @@ code {
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .rise {
   animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes breathe {
-  0%, 100% { transform: scale(0.62); }
-  40%, 55% { transform: scale(1); }
+  0%,
+  100% {
+    transform: scale(0.62);
+  }
+  40%,
+  55% {
+    transform: scale(1);
+  }
 }
 
 @keyframes drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(12px, -16px) scale(1.05); }
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(12px, -16px) scale(1.05);
+  }
 }
-.drift { animation: drift 14s ease-in-out infinite; }
+.drift {
+  animation: drift 14s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .drift { animation: none; }
+  .rise,
+  .drift {
+    animation: none;
+  }
 }

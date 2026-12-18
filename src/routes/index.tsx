@@ -51,19 +51,23 @@ function Home() {
   return (
     <div className="overflow-x-clip">
       {/* Nav */}
-      <header className="mx-auto flex max-w-content items-center justify-between px-4 py-5 sm:px-6">
+      <header className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 sm:px-6">
         <Logo />
         <nav className="flex items-center gap-2">
-          <CrisisButton compact className="size-10 p-0 sm:hidden" />
+          <CrisisButton compact className="size-11 shrink-0 p-0 sm:hidden" />
           <CrisisButton className="hidden sm:inline-flex" />
-          <Button asChild variant="ghost" className="rounded-full">
+          <Button
+            asChild
+            variant="ghost"
+            className="min-h-11 rounded-full px-4"
+          >
             <Link to="/login">Log in</Link>
           </Button>
         </nav>
       </header>
 
       {/* Hero */}
-      <section className="relative mx-auto max-w-content px-4 pt-8 sm:px-6 md:pt-14">
+      <section className="relative mx-auto w-full max-w-content px-4 pt-6 sm:px-6 sm:pt-8 md:pt-14">
         <div className="pointer-events-none absolute -top-20 right-0 size-96 rounded-full bg-gold/30 blur-3xl drift" />
         <div className="relative grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
           <div className="rise">
@@ -71,7 +75,7 @@ function Home() {
               <span className="size-2 rounded-full bg-primary" /> A calmer place
               to land, whenever you need it
             </span>
-            <h1 className="mt-6 text-5xl leading-[1.02] font-normal sm:text-7xl">
+            <h1 className="mt-6 text-[2.75rem] leading-[1.02] font-normal text-balance sm:text-7xl">
               When love, work or <em className="text-accent">life</em> gets
               heavy —
               <br className="hidden sm:block" /> land somewhere soft.
@@ -81,11 +85,11 @@ function Home() {
               that calm your body, help you can afford, and an AI companion
               that’s there whenever you need it.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button
                 asChild
                 size="lg"
-                className="h-12 rounded-full px-7 text-base"
+                className="h-12 w-full rounded-full px-7 text-base sm:w-auto"
               >
                 <Link to="/login">
                   Start free <ArrowRight className="size-4" />
@@ -95,7 +99,7 @@ function Home() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 rounded-full px-7 text-base"
+                className="h-12 w-full rounded-full px-7 text-base sm:w-auto"
               >
                 <Link to="/today">Try a 1-minute breath</Link>
               </Button>
@@ -112,7 +116,7 @@ function Home() {
                   <Link
                     key={a.id}
                     to="/login"
-                    className="rounded-full border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-secondary"
+                    className="inline-flex min-h-11 items-center rounded-full border bg-background px-4 py-2 text-sm transition-colors hover:border-primary hover:bg-secondary"
                   >
                     <span aria-hidden>{a.emoji}</span> {a.label}
                   </Link>
@@ -138,23 +142,23 @@ function Home() {
           srcSet={`${img("hero", 800)} 800w, ${img("hero", 1600)} 1600w, ${img("hero", 2200)} 2200w`}
           sizes="(min-width: 1216px) 1216px, 100vw"
           alt="A person resting on a green hillside at golden hour"
-          className="rise relative mt-12 w-full rounded-[2rem] object-cover [animation-delay:300ms]"
+          className="rise relative mt-8 h-auto w-full rounded-[1.5rem] object-cover [animation-delay:300ms] sm:mt-12 sm:rounded-[2rem]"
           width={1584}
           height={672}
         />
       </section>
 
       {/* Pillars */}
-      <section className="mx-auto max-w-content px-4 py-24 sm:px-6">
-        <h2 className="max-w-2xl text-4xl sm:text-5xl">
+      <section className="mx-auto w-full max-w-content px-4 py-16 sm:px-6 sm:py-24">
+        <h2 className="max-w-2xl text-[2rem] leading-tight text-balance sm:text-5xl">
           Four doors in. Use whichever one feels right today.
         </h2>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2">
           {pillars.map(({ icon: Icon, title, body, to }, i) => (
             <Link
               key={title}
               to={to}
-              className={`group flex flex-col gap-4 rounded-[1.75rem] border p-7 transition-all hover:-translate-y-1 hover:shadow-lg ${
+              className={`group flex flex-col gap-4 rounded-[1.75rem] border p-6 transition-all sm:p-7 hover:-translate-y-1 hover:shadow-lg ${
                 i === 0 ? "bg-primary text-primary-foreground" : "bg-card"
               }`}
             >
@@ -182,7 +186,7 @@ function Home() {
 
       {/* Mirror mode */}
       <section className="bg-plum text-white">
-        <div className="mx-auto grid max-w-content items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid w-full max-w-content items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-12">
           <div className="relative mx-auto aspect-square w-full max-w-md">
             <img
               src={img("companion", 900)}
@@ -200,7 +204,7 @@ function Home() {
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
               Mirror mode
             </span>
-            <h2 className="mt-3 text-4xl sm:text-5xl">
+            <h2 className="mt-3 text-[2rem] leading-tight text-balance sm:text-5xl">
               Hear encouragement from the face you see every day.
             </h2>
             <p className="mt-6 text-lg text-white/80">
@@ -222,7 +226,7 @@ function Home() {
       </section>
 
       {/* Trust */}
-      <section className="mx-auto max-w-content px-4 py-24 sm:px-6">
+      <section className="mx-auto w-full max-w-content px-4 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-6 md:grid-cols-3">
           {[
             {
@@ -249,7 +253,7 @@ function Home() {
           ))}
         </div>
 
-        <figure className="mt-20 rounded-[2rem] bg-secondary p-8 sm:p-12">
+        <figure className="mt-12 rounded-[2rem] bg-secondary p-6 sm:mt-20 sm:p-12">
           <blockquote className="font-display text-2xl leading-snug sm:text-3xl">
             “I joined the burnout circle on a Sunday night thinking I’d just
             lurk. Three weeks later we do the walk-and-talk every Thursday.”
@@ -261,7 +265,7 @@ function Home() {
       </section>
 
       <footer className="border-t">
-        <div className="mx-auto flex max-w-content flex-col gap-4 px-4 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-content flex-col gap-4 px-4 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Logo />
           <p className="max-w-lg">
             New Day offers peer and self-guided support. It isn’t a replacement

@@ -31,14 +31,14 @@ function Resources() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-content px-4 py-8 sm:px-8 md:py-12">
+      <div className="mx-auto w-full max-w-content px-4 py-6 sm:px-8 sm:py-8 md:py-12">
         <PageHeader eyebrow="Resources" title="Help that actually helps">
           Hand-picked books, real therapy you can afford, and free support
           lines. No fluff, no paywalls.
         </PageHeader>
 
         <Tabs defaultValue="therapy">
-          <TabsList className="rounded-full">
+          <TabsList className="grid w-full grid-cols-3 rounded-full sm:inline-flex sm:w-fit">
             <TabsTrigger value="therapy" className="rounded-full">
               Therapy
             </TabsTrigger>
@@ -53,13 +53,15 @@ function Resources() {
           <TabsContent value="therapy" className="mt-6 flex flex-col gap-6">
             <Link
               to="/companion"
-              className="group relative grid overflow-hidden rounded-[1.75rem] bg-primary text-primary-foreground md:grid-cols-[1fr_16rem]"
+              className="group relative grid w-full min-w-0 overflow-hidden rounded-[1.75rem] bg-primary text-primary-foreground md:grid-cols-[minmax(0,1fr)_16rem]"
             >
-              <div className="p-7">
+              <div className="min-w-0 p-6 sm:p-7">
                 <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
                   <Sparkles className="size-4" /> Always free · always open
                 </span>
-                <h2 className="mt-3 text-3xl">AI companion therapy</h2>
+                <h2 className="mt-3 text-[1.75rem] leading-tight sm:text-3xl">
+                  AI companion therapy
+                </h2>
                 <p className="mt-2 max-w-lg text-primary-foreground/80">
                   CBT, DBT, ACT, couples-focused and compassion-based support,
                   matched to what you’re going through. Available the moment you
@@ -77,29 +79,32 @@ function Resources() {
               />
             </Link>
 
-            <section className="rounded-[1.75rem] border bg-card p-6">
+            <section className="w-full min-w-0 rounded-[1.75rem] border bg-card p-5 sm:p-6">
               <h2 className="text-2xl">Find a real therapist near you</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Sliding-scale, insurance-friendly and free options first.
               </p>
               <form
-                className="mt-4 flex gap-2"
+                className="mt-4 flex flex-col gap-2 sm:flex-row"
                 onSubmit={(e) => {
                   e.preventDefault();
                   setSearched(true);
                 }}
               >
-                <div className="relative flex-1">
+                <div className="relative min-w-0 flex-1">
                   <MapPin className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={zip}
                     onChange={(e) => setZip(e.target.value)}
                     placeholder="ZIP code or city"
                     aria-label="ZIP code or city"
-                    className="h-11 rounded-full pl-9"
+                    className="h-12 rounded-full pl-9 text-base"
                   />
                 </div>
-                <Button type="submit" className="h-11 rounded-full px-6">
+                <Button
+                  type="submit"
+                  className="h-12 w-full rounded-full px-6 text-base sm:w-auto"
+                >
                   Search
                 </Button>
               </form>
@@ -153,7 +158,7 @@ function Resources() {
               <h2 className="mb-4 text-2xl">
                 Free & low-cost options most people don’t know about
               </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {therapyOptions.map((o) => (
                   <div key={o.title} className="rounded-2xl border bg-card p-5">
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
@@ -168,7 +173,7 @@ function Resources() {
               </div>
             </section>
 
-            <section className="rounded-[1.75rem] bg-secondary p-6">
+            <section className="w-full min-w-0 rounded-[1.75rem] bg-secondary p-5 sm:p-6">
               <h2 className="text-2xl">Inner growth, daily</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 A few minutes of reflection counts as care, too. One prompt, a
@@ -186,7 +191,7 @@ function Resources() {
               </ul>
               <Link
                 to="/activities"
-                className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline"
               >
                 Try a reflection activity <ArrowRight className="size-4" />
               </Link>
@@ -210,7 +215,7 @@ function Resources() {
                   </FilterChip>
                 ))}
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid w-full min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {shown.map((b) => (
                 <article key={b.title} className="flex flex-col gap-3">
                   <div
@@ -234,7 +239,7 @@ function Resources() {
           </TabsContent>
 
           <TabsContent value="crisis" className="mt-6">
-            <div className="rounded-[1.75rem] bg-plum/10 p-6">
+            <div className="w-full min-w-0 rounded-[1.75rem] bg-plum/10 p-5 sm:p-6">
               <h2 className="text-2xl">
                 If you’re in danger or thinking about ending your life
               </h2>
@@ -246,7 +251,7 @@ function Resources() {
                   <li key={l.name}>
                     <a
                       href={l.href}
-                      className="flex items-center gap-3 rounded-2xl bg-card p-4 transition-colors hover:bg-background"
+                      className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl bg-card p-4 transition-colors hover:bg-background"
                     >
                       <Phone className="size-5 text-plum" />
                       <span>
@@ -282,7 +287,7 @@ function FilterChip({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1 text-sm transition-colors",
+        "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm transition-colors",
         on
           ? "border-primary bg-primary text-primary-foreground"
           : "bg-card hover:bg-secondary",

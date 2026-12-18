@@ -115,11 +115,11 @@ function Today() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-content px-4 py-8 sm:px-8 md:py-12">
-        <div className="rise flex flex-wrap items-end justify-between gap-4 pb-8">
+      <div className="mx-auto w-full max-w-content px-4 py-6 sm:px-8 sm:py-8 md:py-12">
+        <div className="rise flex flex-col items-start gap-4 pb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:pb-8">
           <div>
             <p className="text-muted-foreground">{todayLabel}</p>
-            <h1 className="mt-1 text-4xl sm:text-5xl">
+            <h1 className="mt-1 max-w-full text-[2rem] leading-[1.08] text-balance sm:text-5xl">
               Hey {profile.name}, how are you, really?
             </h1>
           </div>
@@ -134,12 +134,12 @@ function Today() {
         {/* Mood check-in */}
         <section
           aria-labelledby="checkin"
-          className="rise rounded-[1.75rem] border bg-card p-6 [animation-delay:80ms] sm:p-8"
+          className="rise w-full rounded-[1.75rem] border bg-card p-5 [animation-delay:80ms] sm:p-8"
         >
           <h2 id="checkin" className="text-2xl">
             Check in
           </h2>
-          <div className="mt-5 grid grid-cols-5 gap-2 sm:gap-3">
+          <div className="mt-5 grid grid-cols-5 gap-1.5 sm:gap-3">
             {moods.map((m) => (
               <button
                 key={m.value}
@@ -147,20 +147,20 @@ function Today() {
                 aria-pressed={mood === m.value}
                 onClick={() => checkIn(m.value)}
                 className={cn(
-                  "group flex flex-col items-center gap-2 rounded-2xl border p-3 transition-all sm:p-4",
+                  "group flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border px-1 py-3 transition-all sm:min-h-0 sm:p-4",
                   mood === m.value
                     ? "border-foreground/30 bg-secondary shadow-sm"
                     : "hover:bg-muted",
                 )}
               >
                 <span
-                  className="size-10 rounded-full transition-transform group-hover:scale-110 sm:size-12"
+                  className="size-9 shrink-0 rounded-full transition-transform group-hover:scale-110 sm:size-12"
                   style={{
                     background: `radial-gradient(circle at 35% 30%, color-mix(in oklch, ${m.color} 40%, white), ${m.color})`,
                     transform: mood === m.value ? "scale(1.15)" : undefined,
                   }}
                 />
-                <span className="text-center text-xs font-medium sm:text-sm">
+                <span className="max-w-full text-center text-[11px] leading-tight font-medium [overflow-wrap:anywhere] sm:text-sm">
                   {m.label}
                 </span>
               </button>
@@ -179,9 +179,9 @@ function Today() {
           )}
         </section>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+        <div className="mt-5 grid w-full min-w-0 gap-5 sm:mt-6 sm:gap-6 lg:grid-cols-[1fr_1.2fr]">
           {/* Breathe */}
-          <section className="rise flex flex-col items-center justify-center rounded-[1.75rem] bg-primary p-8 text-primary-foreground [animation-delay:160ms]">
+          <section className="rise flex w-full flex-col items-center justify-center rounded-[1.75rem] bg-primary px-5 py-8 text-primary-foreground [animation-delay:160ms] sm:p-8">
             <h2 className="mb-6 text-2xl">Reset in 60 seconds</h2>
             <BreathingOrb />
           </section>
@@ -194,7 +194,7 @@ function Today() {
               </h2>
               <Link
                 to="/activities"
-                className="text-sm font-medium text-primary hover:underline"
+                className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-medium text-primary hover:underline"
               >
                 All activities
               </Link>
@@ -203,9 +203,9 @@ function Today() {
               <Link
                 key={a.id}
                 to="/activities"
-                className="group flex items-center gap-4 rounded-2xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex w-full min-w-0 items-center gap-3 rounded-2xl border bg-card p-3.5 transition-all hover:-translate-y-0.5 hover:shadow-md sm:gap-4 sm:p-4"
               >
-                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary text-2xl">
+                <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary text-2xl sm:size-14">
                   {a.image ? (
                     <img
                       src={img(a.image, 120)}
@@ -218,11 +218,11 @@ function Today() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{a.title}</div>
-                  <div className="truncate text-sm text-muted-foreground">
+                  <div className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                     {a.blurb}
                   </div>
                 </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
+                <span className="shrink-0 text-right text-xs leading-tight text-muted-foreground">
                   {a.minutes} min ·{" "}
                   {a.mode === "solo"
                     ? "Solo"
@@ -234,14 +234,14 @@ function Today() {
             ))}
             <Link
               to="/companion"
-              className="flex items-center gap-4 rounded-2xl bg-secondary p-4 transition-colors hover:bg-secondary/70"
+              className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-secondary p-3.5 transition-colors hover:bg-secondary/70 sm:gap-4 sm:p-4"
             >
               <img
                 src={img("companion", 120)}
                 alt=""
-                className="size-14 rounded-xl object-cover"
+                className="size-12 shrink-0 rounded-xl object-cover sm:size-14"
               />
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 font-medium">
                   <Sparkles className="size-4 text-accent" /> Your companion is
                   here
@@ -255,14 +255,14 @@ function Today() {
           </section>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="mt-5 grid w-full min-w-0 gap-5 sm:mt-6 sm:gap-6 lg:grid-cols-3">
           {/* Journal */}
-          <section className="rounded-[1.75rem] border bg-card p-6 lg:col-span-2">
+          <section className="w-full min-w-0 rounded-[1.75rem] border bg-card p-5 sm:p-6 lg:col-span-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-2xl">Two-minute journal</h2>
               <button
                 type="button"
-                className="text-sm font-medium text-primary hover:underline"
+                className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-medium text-primary hover:underline"
                 onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
               >
                 New prompt
@@ -275,7 +275,7 @@ function Today() {
               value={entry}
               onChange={(e) => setEntry(e.target.value)}
               placeholder="Only you can see this…"
-              className="mt-4 min-h-32 rounded-2xl bg-background"
+              className="mt-4 min-h-32 rounded-2xl bg-background text-base"
               aria-label="Journal entry"
             />
             <div className="mt-3 flex justify-end">
@@ -311,7 +311,7 @@ function Today() {
                       <button
                         type="button"
                         aria-label="Delete journal entry"
-                        className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-destructive"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-destructive"
                         onClick={() => {
                           setEntries(deleteJournalEntry(e.id));
                           toast("Entry deleted");
@@ -327,7 +327,7 @@ function Today() {
           </section>
 
           {/* Week */}
-          <section className="flex flex-col rounded-[1.75rem] border bg-card p-6">
+          <section className="flex w-full min-w-0 flex-col rounded-[1.75rem] border bg-card p-5 sm:p-6">
             <h2 className="text-2xl">Your week</h2>
             <div
               className="mt-6 flex flex-1 items-end gap-2"
@@ -374,7 +374,7 @@ function Today() {
         </div>
 
         {/* Live */}
-        <section className="mt-6 rounded-[1.75rem] border bg-card p-6">
+        <section className="mt-5 w-full rounded-[1.75rem] border bg-card p-5 sm:mt-6 sm:p-6">
           <h2 className="flex items-center gap-2 text-2xl">
             <Radio className="size-5 text-accent" /> Live circles coming up
           </h2>
@@ -384,7 +384,7 @@ function Today() {
                 key={c.id}
                 to="/circles"
                 search={{ c: c.id }}
-                className="flex items-center justify-between rounded-2xl bg-muted p-4 transition-colors hover:bg-secondary"
+                className="flex min-h-16 flex-col items-start justify-between gap-2 rounded-2xl bg-muted p-4 transition-colors hover:bg-secondary sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="font-medium">{c.name}</div>

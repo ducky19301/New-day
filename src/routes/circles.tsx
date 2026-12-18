@@ -56,14 +56,14 @@ function Circles() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-content px-4 py-8 sm:px-8 md:py-12">
+      <div className="mx-auto w-full max-w-content px-4 py-6 sm:px-8 sm:py-8 md:py-12">
         <PageHeader eyebrow="Circles" title="People going through it, too">
           Moderated, anonymous group chats and one-to-one buddies. Share as much
           or as little as you like.
         </PageHeader>
 
         <Tabs defaultValue="groups">
-          <TabsList className="rounded-full">
+          <TabsList className="grid w-full grid-cols-2 rounded-full sm:inline-flex sm:w-fit">
             <TabsTrigger value="groups" className="rounded-full">
               Group circles
             </TabsTrigger>
@@ -73,7 +73,7 @@ function Circles() {
           </TabsList>
 
           <TabsContent value="groups" className="mt-6">
-            <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+            <div className="grid w-full min-w-0 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
               <div
                 className={cn(
                   "flex flex-col gap-4",
@@ -87,7 +87,7 @@ function Circles() {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search circles"
                     aria-label="Search circles"
-                    className="h-11 rounded-full bg-card pl-9"
+                    className="h-12 rounded-full bg-card pl-9 text-base"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -117,7 +117,7 @@ function Circles() {
                         type="button"
                         onClick={() => void navigate({ search: { c: x.id } })}
                         className={cn(
-                          "w-full rounded-2xl border p-4 text-left transition-all",
+                          "min-h-16 w-full rounded-2xl border p-4 text-left transition-all",
                           c === x.id
                             ? "border-primary bg-secondary"
                             : "bg-card hover:border-primary/40",
@@ -170,11 +170,11 @@ function Circles() {
           </TabsContent>
 
           <TabsContent value="buddies" className="mt-6">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid w-full min-w-0 gap-4 md:grid-cols-3">
               {directMatches.map((m) => (
                 <div
                   key={m.handle}
-                  className="flex flex-col gap-4 rounded-[1.75rem] border bg-card p-6"
+                  className="flex min-w-0 flex-col gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6"
                 >
                   <Avatar
                     name={m.handle}
@@ -227,7 +227,7 @@ function Chip({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1 text-sm transition-colors",
+        "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm transition-colors",
         on
           ? "border-primary bg-primary text-primary-foreground"
           : "bg-card hover:bg-secondary",
@@ -294,32 +294,40 @@ function ChatRoom({
   return (
     <section
       aria-label={name}
-      className="flex h-[70vh] min-h-[32rem] flex-col overflow-hidden rounded-[1.75rem] border bg-card"
+      className="flex h-[calc(100dvh-17rem)] min-h-[26rem] w-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border bg-card sm:rounded-[1.75rem] lg:h-[70dvh] lg:min-h-[32rem]"
     >
-      <header className="flex items-center gap-3 border-b p-4">
+      <header className="flex items-center gap-2 border-b p-3 sm:gap-3 sm:p-4">
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="size-11 shrink-0 lg:hidden"
           onClick={onBack}
           aria-label="Back to circles"
         >
           <ArrowLeft className="size-4" />
         </Button>
-        <div className="flex-1">
-          <h2 className="text-xl">{name}</h2>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-xl">{name}</h2>
           <p className="text-xs text-muted-foreground">Moderated by {guide}</p>
         </div>
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
+      <div
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4"
+        aria-live="polite"
+      >
         {messages.map((m) => (
           <div
             key={m.id}
             className={cn("flex gap-3", m.isMe && "flex-row-reverse")}
           >
             <Avatar name={m.author} hue={m.avatarHue} />
-            <div className={cn("max-w-[80%]", m.isMe && "text-right")}>
+            <div
+              className={cn(
+                "max-w-[85%] min-w-0 sm:max-w-[80%]",
+                m.isMe && "text-right",
+              )}
+            >
               <div
                 className="flex items-center gap-2 text-xs text-muted-foreground"
                 style={{ justifyContent: m.isMe ? "flex-end" : undefined }}
@@ -333,7 +341,7 @@ function ChatRoom({
               </div>
               <div
                 className={cn(
-                  "mt-1 inline-block rounded-2xl px-4 py-2.5 text-left text-sm leading-relaxed",
+                  "mt-1 inline-block max-w-full rounded-2xl px-4 py-2.5 text-left text-base leading-relaxed [overflow-wrap:anywhere] sm:text-sm",
                   m.isMe
                     ? "bg-primary text-primary-foreground"
                     : m.isGuide
@@ -350,7 +358,7 @@ function ChatRoom({
                     onClick={() => setHugged(new Set(toggleHugged(m.id)))}
                     aria-pressed={hugged.has(m.id)}
                     className={cn(
-                      "flex items-center gap-1 rounded-full px-2 py-0.5 text-xs transition-colors hover:bg-secondary",
+                      "flex min-h-11 items-center gap-1 rounded-full px-3 py-2 text-xs transition-colors hover:bg-secondary",
                       hugged.has(m.id) ? "text-plum" : "text-muted-foreground",
                     )}
                   >
@@ -368,7 +376,7 @@ function ChatRoom({
                     onClick={() =>
                       toast("Thanks — a guide will review this privately.")
                     }
-                    className="rounded-full px-2 py-0.5 text-xs text-muted-foreground hover:bg-secondary"
+                    className="flex size-11 items-center justify-center rounded-full text-xs text-muted-foreground hover:bg-secondary"
                   >
                     <Flag className="size-3" />
                   </button>
@@ -381,7 +389,7 @@ function ChatRoom({
       </div>
 
       <form
-        className="flex gap-2 border-t p-3"
+        className="flex gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         onSubmit={(e) => {
           e.preventDefault();
           send();
@@ -392,12 +400,12 @@ function ChatRoom({
           onChange={(e) => setDraft(e.target.value)}
           placeholder={`Share with ${name}…`}
           aria-label="Message"
-          className="h-11 rounded-full bg-background"
+          className="h-12 min-w-0 flex-1 rounded-full bg-background text-base"
         />
         <Button
           type="submit"
           size="icon-lg"
-          className="rounded-full"
+          className="size-12 shrink-0 rounded-full"
           disabled={!draft.trim()}
           aria-label="Send"
         >

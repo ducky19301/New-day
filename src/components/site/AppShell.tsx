@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            {dark ? "Day mode" : "Night mode"}
+            {dark ? "Morning mode" : "Evening mode"}
           </button>
           <Link
             to="/settings"
@@ -108,7 +108,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={dark ? "Switch to day mode" : "Switch to night mode"}
+            aria-label={
+              dark ? "Switch to Morning mode" : "Switch to Evening mode"
+            }
             aria-pressed={dark}
             className="flex size-11 shrink-0 items-center justify-center rounded-full border bg-card text-foreground"
           >

@@ -160,7 +160,7 @@ function Today() {
                     transform: mood === m.value ? "scale(1.15)" : undefined,
                   }}
                 />
-                <span className="max-w-full text-center text-[10px] leading-tight font-medium whitespace-nowrap min-[420px]:text-[11px] sm:text-sm">
+                <span className="max-w-full text-center text-[9px] leading-tight font-medium tracking-tight whitespace-nowrap min-[420px]:text-[10px] sm:text-sm sm:tracking-normal">
                   {m.label}
                 </span>
               </button>

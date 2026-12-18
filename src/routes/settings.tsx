@@ -6,7 +6,9 @@ import {
   Info,
   LogIn,
   LogOut,
+  Clock,
   Moon,
+  Sun,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -22,7 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { lifeAreas, type LifeArea } from "@/lib/fixtures";
 import {
   deleteAllData,
@@ -54,7 +55,7 @@ const TIMEZONES = [
 
 function Settings() {
   const { profile, updateProfile } = useProfile();
-  const { dark, toggleTheme } = useTheme();
+  const { mode, setMode } = useTheme();
   const session = useSession();
   const [account, setAccount] = useState<LocalAccount | null>(null);
   const [name, setName] = useState(profile.name);
@@ -290,20 +291,46 @@ function Settings() {
           )}
         </section>
 
-        <section className="mt-6 flex w-full min-w-0 items-center justify-between gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
+        <section className="mt-6 flex w-full min-w-0 flex-col gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
           <div>
             <h2 className="flex items-center gap-2 text-2xl">
-              <Moon className="size-5 text-primary" /> Night mode
+              <Sun className="size-5 text-primary" /> Morning &amp; Evening
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              A darker, softer palette for 3am use.
+              Two looks, one app. Morning is New Day’s green-and-cream sunrise.
+              Evening is Softground’s plum-and-peach dusk — Softground is now
+              part of New Day. Auto follows the clock: Evening from 6pm to 7am.
             </p>
           </div>
-          <Switch
-            checked={dark}
-            onCheckedChange={toggleTheme}
-            aria-label="Night mode"
-          />
+          <div
+            role="radiogroup"
+            aria-label="Morning or Evening mode"
+            className="grid w-full grid-cols-3 gap-2"
+          >
+            {(
+              [
+                { value: "morning", label: "Morning", icon: Sun },
+                { value: "evening", label: "Evening", icon: Moon },
+                { value: "auto", label: "Auto", icon: Clock },
+              ] as const
+            ).map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                onClick={() => setMode(value)}
+                className={cn(
+                  "flex min-h-12 items-center justify-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors",
+                  mode === value
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "bg-background hover:border-primary",
+                )}
+              >
+                <Icon className="size-4 shrink-0" /> {label}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="mt-6 flex w-full min-w-0 flex-col gap-4 rounded-[1.75rem] border bg-card p-5 sm:p-6">
@@ -365,6 +392,11 @@ function Settings() {
             New Day is your softer place to land when life gets heavy: daily
             check-ins, a breathing reset, journaling, kind peer circles, free
             activities, and resources that actually help.
+          </p>
+          <p className="leading-relaxed text-muted-foreground">
+            Softground now lives here too. The two apps grew into the same
+            place, so they became one: everything Softground had is in New Day,
+            and its plum-and-peach dusk look is Evening mode above.
           </p>
           <p className="leading-relaxed text-muted-foreground">
             Everything personal is stored on this device only. Real accounts,

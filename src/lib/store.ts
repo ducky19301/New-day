@@ -4,8 +4,8 @@
  * Until the server milestones in PLAN.md land (Netlify Identity, Netlify
  * Database, AI Gateway), everything personal lives in this browser's
  * localStorage: the profile, mood check-ins, journal entries, completed
- * activities, circle posts and hugs, the friends list, and the night-mode
- * preference.
+ * activities, circle posts and hugs, the friends list, and the Morning/Evening
+ * mode preference.
  *
  * Nothing here leaves the device. All reads happen inside `useEffect` or
  * event handlers — never during render — so server rendering never sees
@@ -651,15 +651,37 @@ export function dismissInviter(name: string) {
   write(KEYS.inviteDismissed, [...dismissedInviters(), key]);
 }
 
-/* ───────────── night mode ───────────── */
+/* ───────────── Morning / Evening mode ─────────────
+ * One app, two looks: Morning is New Day's green-and-cream sunrise;
+ * Evening is Softground's plum-and-peach dusk (Softground is now part
+ * of New Day). "auto" follows the clock: Evening from 6pm to 7am.
+ * Stored values from before the merge ("light"/"dark") still work. */
+
+export type ThemeMode = "morning" | "evening" | "auto";
+
+export function loadThemeMode(): ThemeMode {
+  if (typeof window === "undefined") return "auto";
+  const stored = read<string | null>(KEYS.theme, null);
+  if (stored === "morning" || stored === "evening" || stored === "auto")
+    return stored;
+  if (stored === "dark") return "evening";
+  if (stored === "light") return "morning";
+  return "auto";
+}
+
+export function isEveningNow(date = new Date()): boolean {
+  const hour = date.getHours();
+  return hour >= 18 || hour < 7;
+}
+
+export function resolveDark(mode: ThemeMode, date = new Date()): boolean {
+  if (mode === "evening") return true;
+  if (mode === "morning") return false;
+  return isEveningNow(date);
+}
 
 export function loadTheme(): "light" | "dark" {
-  if (typeof window === "undefined") return "light";
-  const stored = read<string | null>(KEYS.theme, null);
-  if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
-    ? "dark"
-    : "light";
+  return resolveDark(loadThemeMode()) ? "dark" : "light";
 }
 
 export function applyTheme(theme: "light" | "dark") {
@@ -667,31 +689,45 @@ export function applyTheme(theme: "light" | "dark") {
 }
 
 export function useTheme() {
+  const [mode, setModeState] = useState<ThemeMode>("auto");
   const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setDark(loadTheme() === "dark");
+    const sync = () => {
+      const next = loadThemeMode();
+      setModeState(next);
+      setDark(resolveDark(next));
+    };
+    sync();
     setReady(true);
-    // Keep every useTheme on the page (header, Settings) in sync when
-    // one of them toggles.
-    const onChange = () => setDark(loadTheme() === "dark");
-    window.addEventListener(THEME_CHANGED_EVENT, onChange);
-    return () => window.removeEventListener(THEME_CHANGED_EVENT, onChange);
+    // Keep every useTheme on the page (header, Settings) in sync.
+    window.addEventListener(THEME_CHANGED_EVENT, sync);
+    // In auto mode, re-check the clock every minute so the look
+    // changes over at 6pm / 7am without a reload.
+    const timer = window.setInterval(sync, 60_000);
+    return () => {
+      window.removeEventListener(THEME_CHANGED_EVENT, sync);
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
     if (ready) applyTheme(dark ? "dark" : "light");
   }, [dark, ready]);
 
-  const toggle = useCallback(() => {
-    const next = loadTheme() !== "dark";
-    write(KEYS.theme, next ? "dark" : "light");
-    setDark(next);
+  const setMode = useCallback((next: ThemeMode) => {
+    write(KEYS.theme, next);
+    setModeState(next);
+    setDark(resolveDark(next));
     window.dispatchEvent(new Event(THEME_CHANGED_EVENT));
   }, []);
 
-  return { dark, toggleTheme: toggle };
+  const toggle = useCallback(() => {
+    setMode(resolveDark(loadThemeMode()) ? "morning" : "evening");
+  }, [setMode]);
+
+  return { dark, mode, setMode, toggleTheme: toggle };
 }
 
 /* ───────────── export & delete ───────────── */

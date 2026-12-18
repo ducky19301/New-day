@@ -12,6 +12,8 @@ import {
   handleForName,
   isInviterDismissed,
   loadSession,
+  loadThemeMode,
+  resolveDark,
   parseFriends,
   parseProfile,
   removeFriend,
@@ -260,5 +262,29 @@ describe("session", () => {
     deleteAllData();
     expect(loadSession()).toBeNull();
     expect(getFriends()).toEqual([]);
+  });
+});
+
+describe("Morning/Evening mode", () => {
+  beforeEach(() => window.localStorage.clear());
+
+  it("defaults to auto and follows the clock", () => {
+    expect(loadThemeMode()).toBe("auto");
+    expect(resolveDark("auto", new Date("2026-12-17T10:00:00"))).toBe(false);
+    expect(resolveDark("auto", new Date("2026-12-17T19:00:00"))).toBe(true);
+    expect(resolveDark("auto", new Date("2026-12-17T03:00:00"))).toBe(true);
+    expect(resolveDark("auto", new Date("2026-12-17T07:00:00"))).toBe(false);
+  });
+
+  it("explicit modes win over the clock", () => {
+    expect(resolveDark("morning", new Date("2026-12-17T23:00:00"))).toBe(false);
+    expect(resolveDark("evening", new Date("2026-12-17T10:00:00"))).toBe(true);
+  });
+
+  it("reads pre-merge stored values", () => {
+    window.localStorage.setItem("newday.theme.v1", '"dark"');
+    expect(loadThemeMode()).toBe("evening");
+    window.localStorage.setItem("newday.theme.v1", '"light"');
+    expect(loadThemeMode()).toBe("morning");
   });
 });

@@ -49,7 +49,7 @@ export const Route = createRootRoute({
       },
       {
         name: "theme-color",
-        content: "#1f2a24",
+        content: "#3b2a4d",
         media: "(prefers-color-scheme: dark)",
       },
     ],
@@ -62,7 +62,7 @@ export const Route = createRootRoute({
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Instrument+Sans:wght@400..700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Instrument+Sans:wght@400..700&family=Sora:wght@400..700&family=Figtree:wght@400..700&display=swap",
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
@@ -78,11 +78,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        {/* Apply the stored night-mode preference before first paint so the
-            page never flashes the wrong theme. Matches src/lib/store.ts. */}
+        {/* Apply the Morning/Evening preference before first paint so the
+            page never flashes the wrong look. Matches src/lib/store.ts:
+            evening = stored evening/dark, or auto (6pm-7am). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('newday.theme.v1');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('newday.theme.v1');var h=new Date().getHours();var evening=t==='evening'||t==='dark'||((!t||t==='auto')&&(h>=18||h<7));if(evening){document.documentElement.classList.add('dark')}}catch(e){}})()`,
           }}
         />
       </head>

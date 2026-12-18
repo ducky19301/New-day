@@ -82,41 +82,46 @@ code {
 }
 
 .dark {
-  --background: oklch(0.2 0.02 160);
-  --foreground: oklch(0.95 0.015 85);
-  --card: oklch(0.24 0.022 160);
-  --card-foreground: oklch(0.95 0.015 85);
-  --popover: oklch(0.24 0.022 160);
-  --popover-foreground: oklch(0.95 0.015 85);
-  --primary: oklch(0.78 0.09 150);
-  --primary-foreground: oklch(0.2 0.02 160);
-  --secondary: oklch(0.3 0.025 160);
-  --secondary-foreground: oklch(0.95 0.015 85);
-  --muted: oklch(0.28 0.02 160);
-  --muted-foreground: oklch(0.75 0.02 120);
-  --accent: oklch(0.74 0.12 45);
-  --accent-foreground: oklch(0.2 0.02 160);
-  --plum: oklch(0.72 0.09 340);
-  --gold: oklch(0.83 0.11 85);
-  --sky: oklch(0.5 0.05 230);
-  --destructive: oklch(0.6 0.19 27);
+  /* Evening mode — Softground's dusk identity, now part of New Day.
+     Deep plum (never near-black), peach accents, Sora/Figtree type. */
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --background: oklch(0.27 0.065 308);
+  --foreground: oklch(0.95 0.02 310);
+  --card: oklch(0.32 0.06 308);
+  --card-foreground: oklch(0.95 0.02 310);
+  --popover: oklch(0.32 0.06 308);
+  --popover-foreground: oklch(0.95 0.02 310);
+  --primary: oklch(0.82 0.1 312);
+  --primary-foreground: oklch(0.24 0.06 312);
+  --secondary: oklch(0.38 0.065 308);
+  --secondary-foreground: oklch(0.95 0.02 310);
+  --muted: oklch(0.35 0.055 308);
+  --muted-foreground: oklch(0.79 0.04 305);
+  --accent: oklch(0.8 0.13 50);
+  --accent-foreground: oklch(0.26 0.06 40);
+  --plum: oklch(0.76 0.12 330);
+  --gold: oklch(0.85 0.1 60);
+  --sky: oklch(0.55 0.07 285);
+  --destructive: oklch(0.65 0.19 27);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.33 0.02 160);
-  --input: oklch(0.35 0.02 160);
-  --ring: oklch(0.78 0.09 150);
-  --chart-1: oklch(0.78 0.09 150);
-  --chart-2: oklch(0.74 0.12 45);
-  --chart-3: oklch(0.72 0.09 340);
-  --chart-4: oklch(0.83 0.11 85);
-  --chart-5: oklch(0.7 0.06 230);
-  --sidebar: oklch(0.22 0.02 160);
-  --sidebar-foreground: oklch(0.95 0.015 85);
-  --sidebar-primary: oklch(0.78 0.09 150);
-  --sidebar-primary-foreground: oklch(0.2 0.02 160);
-  --sidebar-accent: oklch(0.3 0.025 160);
-  --sidebar-accent-foreground: oklch(0.95 0.015 85);
-  --sidebar-border: oklch(0.33 0.02 160);
-  --sidebar-ring: oklch(0.78 0.09 150);
+  --border: oklch(0.43 0.06 308);
+  --input: oklch(0.4 0.055 308);
+  --ring: oklch(0.82 0.1 312);
+  --chart-1: oklch(0.82 0.1 312);
+  --chart-2: oklch(0.8 0.13 50);
+  --chart-3: oklch(0.76 0.12 330);
+  --chart-4: oklch(0.85 0.1 60);
+  --chart-5: oklch(0.72 0.08 275);
+  --radius: 0.8rem;
+  --sidebar: oklch(0.24 0.065 310);
+  --sidebar-foreground: oklch(0.95 0.02 310);
+  --sidebar-primary: oklch(0.85 0.1 60);
+  --sidebar-primary-foreground: oklch(0.24 0.07 312);
+  --sidebar-accent: oklch(0.3 0.065 310);
+  --sidebar-accent-foreground: oklch(0.96 0.02 310);
+  --sidebar-border: oklch(0.34 0.06 310);
+  --sidebar-ring: oklch(0.85 0.1 60);
 }
 
 @theme inline {
@@ -166,11 +171,49 @@ code {
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  html {
+    background-color: var(--background);
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+    min-height: 100dvh;
+    width: 100%;
+  }
+  /* Evening: soft dusk gradient wash (blended, no hard-edged discs). */
+  .dark body {
+    background-image:
+      radial-gradient(
+        60rem 34rem at 85% -10%,
+        color-mix(in oklch, var(--gold) 18%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        52rem 30rem at -15% 8%,
+        color-mix(in oklch, var(--plum) 20%, transparent),
+        transparent 65%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--sky) 14%, transparent),
+        transparent 22rem
+      );
+    background-attachment: fixed;
+  }
+  .dark h1,
+  .dark h2,
+  .dark h3 {
+    font-weight: 600;
+    font-variation-settings: normal;
+    letter-spacing: -0.025em;
   }
 }
 
@@ -240,4 +283,35 @@ code {
   .drift {
     animation: none;
   }
+}
+
+/* Evening star specks replace the morning paper grain. */
+.dark .grain::after {
+  opacity: 0.55;
+  background-image:
+    radial-gradient(
+      circle at 18% 22%,
+      color-mix(in oklch, var(--gold) 60%, transparent) 0 1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 72% 12%,
+      color-mix(in oklch, var(--plum) 55%, transparent) 0 1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 42% 64%,
+      color-mix(in oklch, var(--sky) 65%, transparent) 0 1px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 88% 78%,
+      color-mix(in oklch, var(--gold) 50%, transparent) 0 1px,
+      transparent 1.6px
+    );
+  background-size:
+    190px 190px,
+    260px 260px,
+    220px 220px,
+    310px 310px;
 }

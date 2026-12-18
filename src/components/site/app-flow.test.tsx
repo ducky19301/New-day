@@ -60,7 +60,7 @@ beforeEach(() => {
 });
 
 describe("settings page", () => {
-  it("saves profile, focus and night mode across a reload, then signs out", async () => {
+  it("saves profile, focus and Evening mode across a reload, then signs out", async () => {
     const user = userEvent.setup();
     await createLocalAccount("natalie@example.com", "sunday-morning");
     startSession("natalie@example.com", "email");
@@ -84,9 +84,9 @@ describe("settings page", () => {
     await user.click(work);
     expect(loadProfile().focus.includes("work")).toBe(!wasOn);
 
-    // Night mode persists and applies.
-    await user.click(screen.getByRole("switch", { name: "Night mode" }));
-    expect(window.localStorage.getItem("newday.theme.v1")).toBe('"dark"');
+    // Evening mode (Softground's dusk look) persists and applies.
+    await user.click(screen.getByRole("radio", { name: /Evening/ }));
+    expect(window.localStorage.getItem("newday.theme.v1")).toBe('"evening"');
     expect(document.documentElement.classList.contains("dark")).toBe(true);
 
     // Reload: everything is still as saved.
@@ -95,7 +95,7 @@ describe("settings page", () => {
     expect(
       await screen.findByLabelText("What should we call you?"),
     ).toHaveValue("Nat");
-    expect(screen.getByRole("switch", { name: "Night mode" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Evening/ })).toBeChecked();
 
     // Sign out ends the session but keeps the account and data.
     await user.click(screen.getByRole("button", { name: /Sign out/ }));

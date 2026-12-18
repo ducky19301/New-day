@@ -313,7 +313,7 @@ function Companion() {
           className="flex h-[calc(100dvh-12rem)] min-h-[28rem] w-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border bg-card sm:rounded-[1.75rem] md:h-[calc(100dvh-5rem)] md:min-h-[34rem]"
         >
           <header className="relative flex items-center gap-3 overflow-hidden border-b p-4 sm:gap-4 sm:p-5">
-            <div className="pointer-events-none absolute -top-16 -left-10 size-48 rounded-full bg-gold/25 blur-3xl" />
+            <div className="pointer-events-none absolute -top-16 -left-10 size-48 soft-glow" />
             <div className="relative">{face}</div>
             <div className="relative min-w-0 flex-1">
               <h1 className="text-xl sm:text-2xl">Your companion</h1>

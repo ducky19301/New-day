@@ -124,7 +124,7 @@ function Home() {
 
       {/* Hero */}
       <section className="relative mx-auto w-full max-w-content px-4 pt-6 sm:px-6 sm:pt-8 md:pt-14">
-        <div className="pointer-events-none absolute -top-20 right-0 size-96 rounded-full bg-gold/30 blur-3xl drift" />
+        <div className="pointer-events-none absolute -top-20 right-0 size-96 soft-glow drift" />
         <div className="relative grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
           <div className="rise">
             <span className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-sm text-muted-foreground">
